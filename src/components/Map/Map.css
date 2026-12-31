@@ -1,54 +1,48 @@
 /* ==========================================================================
-   Map — wireframe styles.
+   Map — flat SVG world map viewer (alternative to the 3D globe).
    Every value below comes from src/styles/theme.css; override tokens there or
    replace the rules in this file to customize the map's look.
    TODO: Customize world map styling (colors, hover/active states, transitions, layout).
    ========================================================================== */
 
+/* TODO: Customize flat map placement inside the viewer (padding, alignment) */
 .map {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
+  align-items: center;
+  justify-content: center;
+  padding: clamp(54px, 7vh, 72px) clamp(4px, 1.2vw, 18px) clamp(64px, 8vh, 84px);
 }
 
-/* TODO: Customize map header (typography, spacing, alignment) */
-.map__header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-}
-
-.map__title {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-}
-
-.map__subtitle {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-/* TODO: Customize map canvas (background, border, border-radius, max-height, overflow) */
+/* TODO: Customize map canvas (max-width, glow, border, radius) */
 .map__canvas {
   position: relative;
-  overflow: hidden;
-  background-color: var(--map-bg);
-  border: var(--border-default);
-  border-radius: var(--radius-md);
+  width: 100%;
+  max-width: 1120px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .map__svg {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: var(--map-max-height);
+  height: 100%;
+  max-height: 100%;
+  overflow: visible;
   touch-action: manipulation;
   user-select: none;
+  filter: drop-shadow(0 24px 50px rgba(0, 0, 0, 0.45));
 }
 
 /* Ocean / backdrop behind all countries */
 .map__sphere {
   fill: var(--map-bg);
+  stroke: rgba(92, 200, 214, 0.28);
+  stroke-width: 0.75px;
   cursor: default;
 }
 
@@ -77,7 +71,7 @@
 }
 
 /* Hover state hook — applied by Map.jsx while the pointer / keyboard focus is on a country.
-   TODO: Customize country hover state (fill, stroke, cursor, transform, transition). */
+   TODO: Customize country hover state (fill, stroke, cursor, filter, transition). */
 .country.country-hover {
   fill: var(--map-country-hover-fill);
 }
@@ -103,27 +97,29 @@
   stroke-width: var(--map-country-active-stroke-width);
   stroke-linejoin: round;
   pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(240, 57, 74, 0.55));
 }
 
 /* TODO: Customize map tooltip (background, text, padding, radius, shadow, font) */
 .map__tooltip {
   position: absolute;
   z-index: var(--z-map-tooltip);
-  transform: translate(-50%, calc(-100% - 10px));
+  transform: translate(-50%, calc(-100% - 12px));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   max-width: 220px;
   padding: var(--map-tooltip-padding);
   border-radius: var(--map-tooltip-radius);
   background-color: var(--map-tooltip-bg);
   color: var(--map-tooltip-text);
   font-size: var(--font-size-xs);
-  line-height: var(--line-height-tight);
+  line-height: 1.25;
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
+  box-shadow: var(--shadow-md);
 }
 
 .map__tooltip-name {
@@ -131,60 +127,22 @@
 }
 
 .map__tooltip-hint {
-  opacity: 0.75;
+  opacity: 0.62;
 }
 
-/* TODO: Customize selection status bar (layout, typography, clear button) */
-.map__status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xs);
-  min-height: 2rem;
-  font-size: var(--font-size-sm);
-}
-
-.map__status-text {
-  color: var(--color-text-muted);
-}
-
-.map__status-label {
-  color: var(--color-text-faint);
-}
-
-.map__status-value {
-  color: var(--color-text);
-  font-weight: var(--font-weight-semibold);
-}
-
-.map__clear {
-  padding: var(--space-2xs) var(--space-sm);
-  border: var(--border-default);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--font-size-xs);
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.map__clear:hover {
-  background-color: var(--color-bg-subtle);
-  border-color: var(--color-border-strong);
-}
-
-/* TODO: Customize responsive map behavior (e.g. taller canvas or simplified tooltip on small screens) */
+/* TODO: Customize responsive map behavior */
 @media (max-width: 640px) {
+  .map {
+    padding: 48px 6px 60px;
+  }
+
   .map__tooltip-hint {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .country,
-  .map__clear {
+  .country {
     transition: none;
   }
 }

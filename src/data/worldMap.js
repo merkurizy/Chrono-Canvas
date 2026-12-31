@@ -30,6 +30,13 @@ const landFeatures = collection.features.filter(
 
 const land = { type: 'FeatureCollection', features: landFeatures }
 
+/**
+ * Raw GeoJSON features (longitude/latitude) for the clickable countries.
+ * Used by the WebGL globe to paint its equirectangular textures and to look
+ * up which country sits under a point on the sphere.
+ */
+export const countryFeatures = landFeatures
+
 const projection = geoNaturalEarth1().fitExtent(
   [
     [MAP_PADDING, MAP_PADDING],

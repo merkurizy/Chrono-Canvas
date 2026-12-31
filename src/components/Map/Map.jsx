@@ -12,7 +12,7 @@ import './Map.css'
 /* Horizontal distance (px) to keep between the tooltip anchor and the canvas edges. */
 const TOOLTIP_EDGE_PADDING = 100
 /* Minimum distance (px) from the top of the canvas for the tooltip anchor. */
-const TOOLTIP_TOP_PADDING = 44
+const TOOLTIP_TOP_PADDING = 48
 
 /**
  * A single country path.
@@ -50,18 +50,21 @@ const CountryPath = memo(function CountryPath({ country, isSelected, isHovered }
 })
 
 /**
- * Interactive vector world map.
+ * Flat vector world map (SVG + d3-geo). It doubles as the accessible,
+ * keyboard-navigable view when the 3D globe is unavailable.
  *
  * Props:
  *   selectedCountry  — `{ id, name }` of the active country, or `null`.
- *   onSelectCountry  — called with `{ id, name }` when a country is picked, or
- *                      with `null` when the selection is cleared (re-clicking
- *                      the active country, clicking the ocean, "Clear" button,
- *                      or pressing Escape).
+ *   onSelectCountry  — called with `{ id, name }`, or `null` when the selection
+ *                      is cleared (re-clicking the active country, clicking
+ *                      the ocean, or pressing Escape).
+ *
+ * Selection state is owned by the parent (Atlas) and shown in the shared
+ * region card, so this component only renders the map, its class hooks
+ * (`.country-hover`, `.country-active`) and the tooltip.
  */
 export default function Map({ selectedCountry, onSelectCountry }) {
   const canvasRef = useRef(null)
-  const lastPointerTypeRef = useRef('mouse')
 
   /* Hovered country + tooltip anchor, in canvas-relative pixels: { id, name, x, y } | null */
   const [hover, setHover] = useState(null)
@@ -97,10 +100,6 @@ export default function Map({ selectedCountry, onSelectCountry }) {
   )
 
   /* ---------- Pointer (mouse / pen) handlers — delegated on the <svg> ---------- */
-
-  const handlePointerDown = (event) => {
-    lastPointerTypeRef.current = event.pointerType || 'mouse'
-  }
 
   const handlePointerOver = (event) => {
     if (event.pointerType === 'touch') return
@@ -155,7 +154,7 @@ export default function Map({ selectedCountry, onSelectCountry }) {
 
   const handleFocus = (event) => {
     /* Touch taps can focus a path; don't pop up a hover tooltip for them. */
-    if (lastPointerTypeRef.current === 'touch') return
+    if (event.target?.matches?.(':focus-visible') === false) return
     const countryId = event.target?.dataset?.countryId
     if (!countryId) return
     const country = countriesById.get(countryId)
@@ -175,22 +174,13 @@ export default function Map({ selectedCountry, onSelectCountry }) {
 
   return (
     <div className="map" onKeyDown={handleKeyDown}>
-      {/* TODO: Customize map header copy / layout */}
-      <header className="map__header">
-        <h2 className="map__title">Region</h2>
-        <p className="map__subtitle">
-          Click a country to select it. Click it again, click the ocean, or press Escape to clear.
-        </p>
-      </header>
-
-      {/* TODO: Customize map canvas container (background, border, radius, height) */}
+      {/* TODO: Customize the flat map canvas container (background, padding, max-width) */}
       <div className="map__canvas" ref={canvasRef}>
         <svg
           className="map__svg"
           viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
           role="group"
-          aria-label="World map — select a country to explore its art"
-          onPointerDown={handlePointerDown}
+          aria-label="Flat world map — select a country to explore its art"
           onPointerOver={handlePointerOver}
           onPointerMove={handlePointerMove}
           onPointerOut={handlePointerOut}
@@ -223,7 +213,7 @@ export default function Map({ selectedCountry, onSelectCountry }) {
           )}
         </svg>
 
-        {/* TODO: Customize tooltip container (colors, padding, radius, offset, transition) */}
+        {/* TODO: Customize the tooltip container (colors, padding, radius, offset) */}
         {hover && (
           <div
             className="map__tooltip"
@@ -235,29 +225,6 @@ export default function Map({ selectedCountry, onSelectCountry }) {
               {selectedCountry?.id === hover.id ? 'Click to deselect' : 'Click to select'}
             </span>
           </div>
-        )}
-      </div>
-
-      {/* TODO: Customize status bar / selection summary */}
-      <div className="map__status" aria-live="polite">
-        {selectedCountry ? (
-          <>
-            <p className="map__status-text">
-              <span className="map__status-label">Selected region:</span>{' '}
-              <strong className="map__status-value">{selectedCountry.name}</strong>
-            </p>
-            <button
-              type="button"
-              className="map__clear"
-              onClick={() => onSelectCountry(null)}
-            >
-              Clear selection
-            </button>
-          </>
-        ) : (
-          <p className="map__status-text map__status-text--hint">
-            No region selected — showing the whole world.
-          </p>
         )}
       </div>
     </div>

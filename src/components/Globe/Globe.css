@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Globe — WebGL 3D globe viewer.
+   All colors/sizes come from src/styles/theme.css (tokens prefixed `globe`,
+   `glass`, `map-tooltip`). TODO: Customize as noted below.
+   ========================================================================== */
+
+.globe {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* TODO: Customize the globe canvas (cursor, touch behaviour, filters) */
+.globe__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.globe--hovering .globe__canvas {
+  cursor: pointer;
+}
+
+.globe--dragging .globe__canvas {
+  cursor: grabbing;
+}
+
+/* TODO: Customize the globe tooltip (surface, radius, shadow, offset, transition) */
+.globe__tooltip {
+  position: absolute;
+  z-index: var(--z-map-tooltip);
+  transform: translate(-50%, calc(-100% - 14px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  max-width: 220px;
+  padding: var(--map-tooltip-padding);
+  border-radius: var(--map-tooltip-radius);
+  background-color: var(--map-tooltip-bg);
+  color: var(--map-tooltip-text);
+  font-size: var(--font-size-xs);
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-md);
+  animation: globe-tooltip-in var(--transition-fast) both;
+}
+
+@keyframes globe-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 8px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 14px));
+  }
+}
+
+.globe__tooltip-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.globe__tooltip-hint {
+  opacity: 0.65;
+}
+
+/* TODO: Customize the floating globe controls (pill shape, glass fill, icon buttons) */
+.globe__controls {
+  position: absolute;
+  right: clamp(12px, 2vw, 24px);
+  bottom: clamp(12px, 2vw, 24px);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+.globe__control {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.globe__control:hover {
+  background-color: rgba(244, 241, 234, 0.1);
+  color: var(--color-text);
+}
+
+.globe__control:active {
+  transform: scale(0.92);
+}
+
+.globe__control--toggle[aria-pressed='true'] {
+  color: var(--color-gold);
+}
+
+.globe__control--toggle[aria-pressed='true']:hover {
+  background-color: rgba(255, 209, 102, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .globe__tooltip {
+    animation: none;
+  }
+
+  .globe__control {
+    transition: none;
+  }
+}

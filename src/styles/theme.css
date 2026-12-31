@@ -1,168 +1,201 @@
 /* ==========================================================================
-   ChronoCanvas — Theme tokens
+   ChronoCanvas — Theme tokens  ("Night Atlas")
    --------------------------------------------------------------------------
    ALL visual design decisions live in this file as CSS custom properties.
-   Values below are neutral placeholders so the app is readable and usable
-   out of the box. Replace them with your own palette, type, spacing, etc.
-   Component styles only reference these variables (never raw colors).
+   Component styles only reference these variables (never raw colors), so you
+   can retheme the entire app from this one file.
+
+   The identity: a museum atlas after hours — warm ink surfaces, parchment
+   landmasses on deep petrol oceans, a red "you are here" accent and a gold
+   hover glow. Display type is Fraunces (soft serif), UI type is DM Sans.
    ========================================================================== */
 
 :root {
-   /* TODO: Customize colors — base surfaces */
-   --color-bg: #f4f1ea;
-   --color-bg-subtle: #e9e4d8;
-   --color-surface: #fffdf8;
-   --color-surface-raised: #fefeff;
-   --color-surface-overlay: rgba(18, 18, 18, 0.72);
+  color-scheme: dark;
 
-   /* TODO: Customize colors — text */
-   --color-text: #121212;
-   --color-text-muted: #4a3740;
-   --color-text-faint: #787368;
-   --color-text-inverse: #f4f1ea;
+  /* TODO: Customize colors — base surfaces (warm ink night) */
+  --color-bg: #0e0c0a;
+  --color-bg-subtle: #15120f;
+  --color-surface: #1a1613;
+  --color-surface-raised: #241f1a;
+  --color-surface-overlay: rgba(10, 8, 7, 0.72);
 
-   /* TODO: Customize colors — borders & dividers */
-   --color-border: #121212;
-   --color-border-strong: #000000;
-   --color-divider: #e6e6e6;
+  /* TODO: Customize colors — text */
+  --color-text: #f4f1ea;
+  --color-text-muted: #b9b0a0;
+  --color-text-faint: #857b6c;
+  --color-text-inverse: #14110e;
 
-   /* TODO: Customize colors — brand accent & interactive states */
-   --color-accent: #e63946;
-   --color-accent-hover: #c92a37;
-   --color-accent-active: #a81f2a;
-   --color-accent-contrast: #fffdf8;
-   --color-accent-soft: #fde2e4;
+  /* TODO: Customize colors — borders & dividers */
+  --color-border: rgba(244, 241, 234, 0.16);
+  --color-border-strong: rgba(244, 241, 234, 0.34);
+  --color-divider: rgba(244, 241, 234, 0.08);
 
-   /* TODO: Customize colors — feedback */
-   --color-focus-ring: #e63946;
-   --color-success: #2b8a3e;
-   --color-warning: #b7791f;
-   --color-error: #c92a2a;
-   --color-success-bg: #ebfbee;
-   --color-error-bg: #fff5f5;
+  /* TODO: Customize colors — brand accent & interactive states */
+  --color-accent: #e63946;
+  --color-accent-hover: #ff4d59;
+  --color-accent-active: #c92a37;
+  --color-accent-contrast: #fff9f2;
+  --color-accent-soft: rgba(230, 57, 70, 0.16);
+  --color-gold: #ffd166;
+  --color-teal: #5cc8d6;
 
-   /* TODO: Customize colors — world map
-     `.country-active` and `.country-hover` are applied by Map.jsx;
-     the default/hover/active fills can be tuned here or in Map.css. */
-   --map-bg: #dde5e7;
-   --map-graticule: #c3ced1;
-   --map-country-fill: #f4f1ea;
-   --map-country-stroke: #121212;
-   --map-country-hover-fill: #ffd166;
-   --map-country-active-fill: #e63946;
-   --map-country-active-stroke: #000000;
-   --map-country-disabled-fill: #d8d5cc;
-   --map-country-stroke-width: 0.75px;
-   --map-country-active-stroke-width: 1.5px;
-   --map-country-focus-stroke-width: 2px;
-   --map-tooltip-bg: #121212;
-   --map-tooltip-text: #f4f1ea;
-   --map-tooltip-radius: 1px;
-   --map-tooltip-padding: 6px 10px;
+  /* TODO: Customize colors — feedback */
+  --color-focus-ring: #ffd166;
+  --color-success: #7bd389;
+  --color-warning: #f4b942;
+  --color-error: #ff6b6b;
+  --color-success-bg: rgba(123, 211, 137, 0.14);
+  --color-error-bg: rgba(255, 107, 107, 0.14);
 
-   /* TODO: Customize colors — timeline */
-   --timeline-track: #cfc9bb;
-   --timeline-fill: #e63946;
-   --timeline-thumb: #121212;
-   --timeline-thumb-border: #f4f1ea;
-   --timeline-preset-bg: #f5f5f5;
-   --timeline-preset-text: #1a1a1a;
-   --timeline-preset-border: #d9d9d9;
-   --timeline-preset-hover-bg: #e8ecfb;
-   --timeline-preset-active-bg: #121212;
-   --timeline-preset-active-text: #f4f1ea;
-   --timeline-preset-active-border: #3b5bdb;
+  /* TODO: Customize colors — flat world map
+     `.country-active` and `.country-hover` are applied by Map.jsx; the
+     default/hover/active fills can be tuned here or in Map.css. */
+  --map-bg: #0c242c;
+  --map-graticule: rgba(244, 241, 234, 0.07);
+  --map-country-fill: #e9e0cc;
+  --map-country-stroke: #0f1d21;
+  --map-country-hover-fill: #ffd166;
+  --map-country-active-fill: #f0394a;
+  --map-country-active-stroke: #ffe9d2;
+  --map-country-disabled-fill: #22343a;
+  --map-country-stroke-width: 0.45px;
+  --map-country-active-stroke-width: 1.4px;
+  --map-country-focus-stroke-width: 2px;
+  --map-tooltip-bg: #f4f1ea;
+  --map-tooltip-text: #14110e;
+  --map-tooltip-radius: 10px;
+  --map-tooltip-padding: 7px 12px;
 
-   /* TODO: Customize colors — artwork cards */
-   --card-bg: #fffdf8;
-   --card-border: #121212;
-   --card-hover-border: #e63946;
-   --card-image-bg: #e9e4d8;
-   --card-title: #1a1a1a;
-   --card-meta: #5c5c5c;
-   --card-placeholder-bg: #f5f5f5;
-   --skeleton-base: #e2ddd0;
-   --skeleton-shine: #f4f1ea;
+  /* TODO: Customize — 3D globe
+     (texture paint colors are literal in Globe/globeTexture.js PAINT table) */
+  --globe-ocean-deep: #0a1e25;
+  --globe-ocean: #12333e;
+  --globe-land: #e9e0cc;
+  --globe-border: #10222a;
+  --globe-hover-fill: #ffd166;
+  --globe-active-fill: #f0394a;
+  --globe-atmosphere: #5cc8d6;
+  --globe-star: #f4f1ea;
 
-   /* TODO: Customize colors — modal */
-   --modal-bg: #ffffff;
-   --modal-border: #e0e0e0;
-   --modal-header-bg: #ffffff;
-   --modal-backdrop: rgba(0, 0, 0, 0.6);
-   --modal-close-bg: #f5f5f5;
-   --modal-close-hover-bg: #e0e0e0;
-   --modal-close-text: #1a1a1a;
+  /* TODO: Customize — floating glass chrome (toolbars, controls, chips) */
+  --glass-bg: rgba(22, 18, 15, 0.66);
+  --glass-border: rgba(244, 241, 234, 0.14);
+  --glass-blur: 14px;
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 
-   /* TODO: Customize colors — color palette extractor */
-   --palette-swatch-border: rgba(0, 0, 0, 0.12);
-   --palette-swatch-radius: 6px;
-   --palette-copy-bg: #ffffff;
-   --palette-copy-text: #1a1a1a;
-   --palette-copy-hover-bg: #f0f0f0;
-   --palette-copied-bg: #2b8a3e;
-   --palette-copied-text: #ffffff;
+  /* TODO: Customize colors — timeline */
+  --timeline-track: rgba(244, 241, 234, 0.14);
+  --timeline-fill: #e63946;
+  --timeline-thumb: #ffd166;
+  --timeline-thumb-border: #1a1613;
+  --timeline-preset-bg: rgba(244, 241, 234, 0.05);
+  --timeline-preset-text: #f4f1ea;
+  --timeline-preset-border: rgba(244, 241, 234, 0.12);
+  --timeline-preset-hover-bg: rgba(244, 241, 234, 0.12);
+  --timeline-preset-active-bg: #f4f1ea;
+  --timeline-preset-active-text: #14110e;
+  --timeline-preset-active-border: #f4f1ea;
 
-   /* TODO: Customize typography */
-   --font-family-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-   --font-family-heading: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-   --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-   --font-size-xs: 0.75rem;
-   --font-size-sm: 0.875rem;
-   --font-size-base: 1rem;
-   --font-size-md: 1.125rem;
-   --font-size-lg: 1.375rem;
-   --font-size-xl: 1.75rem;
-   --font-size-2xl: 2.25rem;
-   --font-weight-regular: 400;
-   --font-weight-medium: 500;
-   --font-weight-semibold: 600;
-   --font-weight-bold: 700;
-   --line-height-tight: 1.2;
-   --line-height-base: 1.5;
-   --line-height-relaxed: 1.65;
+  /* TODO: Customize colors — artwork cards */
+  --card-bg: #1a1613;
+  --card-border: rgba(244, 241, 234, 0.12);
+  --card-hover-border: #ffd166;
+  --card-image-bg: #221d18;
+  --card-title: #f4f1ea;
+  --card-meta: #b9b0a0;
+  --card-placeholder-bg: #191512;
+  --skeleton-base: #221d19;
+  --skeleton-shine: #2f2822;
 
-   /* TODO: Customize spacing scale */
-   --space-2xs: 0.25rem;
-   --space-xs: 0.5rem;
-   --space-sm: 0.75rem;
-   --space-md: 1rem;
-   --space-lg: 1.5rem;
-   --space-xl: 2rem;
-   --space-2xl: 3rem;
-   --space-3xl: 4rem;
+  /* TODO: Customize colors — modal */
+  --modal-bg: #1a1613;
+  --modal-border: rgba(244, 241, 234, 0.14);
+  --modal-header-bg: #1a1613;
+  --modal-backdrop: rgba(6, 5, 4, 0.74);
+  --modal-close-bg: rgba(244, 241, 234, 0.08);
+  --modal-close-hover-bg: rgba(244, 241, 234, 0.16);
+  --modal-close-text: #f4f1ea;
 
-   /* TODO: Customize border radius */
-   --radius-xs: 2px;
-   --radius-sm: 4px;
-   --radius-md: 8px;
-   --radius-lg: 12px;
-   --radius-xl: 20px;
-   --radius-pill: 999px;
+  /* TODO: Customize colors — color palette extractor */
+  --palette-swatch-border: rgba(244, 241, 234, 0.2);
+  --palette-swatch-radius: 10px;
+  --palette-copy-bg: rgba(244, 241, 234, 0.06);
+  --palette-copy-text: #f4f1ea;
+  --palette-copy-hover-bg: rgba(244, 241, 234, 0.14);
+  --palette-copied-bg: #7bd389;
+  --palette-copied-text: #10231a;
 
-   /* TODO: Customize borders */
-   --border-width: 1px;
-   --border-width-strong: 2px;
-   --border-default: var(--border-width) solid var(--color-border);
+  /* TODO: Customize typography */
+  --font-family-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-family-base: 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-family-heading: var(--font-family-display);
+  --font-family-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-variation-display: 'opsz' 120, 'SOFT' 38, 'WONK' 1;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-md: 1.125rem;
+  --font-size-lg: 1.375rem;
+  --font-size-xl: 1.875rem;
+  --font-size-2xl: 2.75rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.08;
+  --line-height-base: 1.5;
+  --line-height-relaxed: 1.62;
 
-   /* TODO: Customize shadows (placeholder values are intentionally minimal) */
-   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
-   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
-   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.16);
+  /* TODO: Customize spacing scale */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
 
-   /* TODO: Customize motion */
-   --transition-fast: 120ms ease;
-   --transition-base: 200ms ease;
-   --transition-slow: 320ms ease;
+  /* TODO: Customize border radius */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+  --radius-pill: 999px;
 
-   /* TODO: Customize layout */
-   --layout-max-width: 1280px;
-   --layout-gutter: var(--space-lg);
-   --header-height: 64px;
-   --map-max-height: 520px;
-   --gallery-min-card-width: 220px;
-   --gallery-gap: var(--space-lg);
-   --modal-max-width: 960px;
-   --modal-max-height: 90vh;
-   --z-map-tooltip: 20;
-   --z-modal: 100;
+  /* TODO: Customize borders */
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --border-default: var(--border-width) solid var(--color-border);
+
+  /* TODO: Customize shadows & glows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.48);
+  --glow-teal: 0 0 80px rgba(92, 200, 214, 0.18);
+  --glow-gold: 0 0 20px rgba(255, 209, 102, 0.45);
+  --glow-accent: 0 0 24px rgba(230, 57, 70, 0.35);
+
+  /* TODO: Customize motion */
+  --transition-fast: 140ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  --transition-base: 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  --transition-slow: 380ms cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* TODO: Customize layout */
+  --layout-max-width: 1400px;
+  --layout-gutter: clamp(16px, 3vw, 36px);
+  --header-height: 68px;
+  --map-max-height: 560px;
+  --gallery-min-card-width: 230px;
+  --gallery-gap: var(--space-lg);
+  --modal-max-width: 980px;
+  --modal-max-height: 90vh;
+  --atlas-radius: 28px;
+  --atlas-rail-width: 320px;
+  --atlas-min-height: 520px;
+  --z-map-tooltip: 20;
+  --z-chrome: 30;
+  --z-modal: 100;
 }
