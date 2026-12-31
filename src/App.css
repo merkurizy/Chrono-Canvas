@@ -1,0 +1,55 @@
+/* ChronoCanvas — app shell layout (wireframe only). Uses tokens from theme.css. */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  border-bottom: var(--border-default);
+  background-color: var(--color-surface);
+}
+
+.app-header__inner {
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  padding: var(--space-md) var(--layout-gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.app-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.app-tagline {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  padding: var(--space-lg) var(--layout-gutter) var(--space-2xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.app-panel {
+  padding: var(--space-md);
+  border: var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.app-placeholder {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-sm);
+}
