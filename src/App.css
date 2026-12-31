@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ChronoCanvas — app shell (top bar, atlas stage slot, preview rail, footer).
+   ChronoCanvas — app shell (top bar, atlas stage slot, controls rail, footer).
    Every value references tokens from src/styles/theme.css.
    TODO: Customize shell spacing, top bar, and preview cards as phases land.
    ========================================================================== */
@@ -83,7 +83,7 @@
   letter-spacing: 0.01em;
 }
 
-/* TODO: Customize the edition chip (glass pill, pulsing dot) */
+/* TODO: Customize the edition chip (glass pill, accent dot) */
 .app-edition {
   display: inline-flex;
   align-items: center;
@@ -122,16 +122,17 @@
 }
 
 /* --------------------------------------------------------------------------
-   Preview rail — placeholders for the timeline & gallery phases
+   Controls rail — timeline (live) + gallery preview placeholder
    -------------------------------------------------------------------------- */
 
-.app-preview {
+.app-controls {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   gap: clamp(16px, 2vw, 22px);
+  align-items: stretch;
 }
 
-/* TODO: Customize preview cards (surface, border, radius, hover lift) */
+/* TODO: Customize the gallery preview card (surface, border, radius, hover) */
 .preview-card {
   display: flex;
   flex-direction: column;
@@ -182,55 +183,30 @@
   font-size: var(--font-size-sm);
 }
 
-/* --- Decorative timeline stub --- */
-.preview-timeline {
+/* Live filter summary chips — show what the gallery will receive */
+.preview-card__filters {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: auto;
-  padding-bottom: 4px;
-}
-
-.preview-timeline__track {
-  position: relative;
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background-color: var(--timeline-track);
-}
-
-.preview-timeline__fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 58%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--color-accent-active), var(--color-accent-hover));
-  opacity: 0.85;
-}
-
-.preview-timeline__thumb {
-  position: absolute;
-  left: 58%;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  transform: translate(-50%, -50%);
-  border: 3px solid var(--timeline-thumb-border);
-  border-radius: 50%;
-  background-color: var(--timeline-thumb);
-  box-shadow: var(--glow-gold);
-}
-
-.preview-timeline__eras {
-  display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
-  color: var(--color-text-faint);
-  font-size: var(--font-size-xs);
-  letter-spacing: 0.02em;
 }
 
-.preview-timeline__eras span:nth-child(3) {
+.preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 6px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: rgba(244, 241, 234, 0.04);
   color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.25;
+}
+
+.preview-chip svg {
+  flex: none;
+  color: var(--color-gold);
 }
 
 /* --- Decorative gallery stub --- */
@@ -245,7 +221,7 @@
 .preview-gallery__frame {
   position: relative;
   flex: 1;
-  height: 74px;
+  height: 78px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background:
@@ -264,7 +240,7 @@
 }
 
 .preview-gallery__frame--tall {
-  height: 96px;
+  height: 102px;
   background:
     linear-gradient(160deg, rgba(92, 200, 214, 0.22), transparent 60%),
     var(--card-image-bg);
@@ -272,7 +248,7 @@
 
 .preview-gallery__frame--wide {
   flex: 1.4;
-  height: 62px;
+  height: 64px;
   background:
     linear-gradient(135deg, rgba(230, 57, 70, 0.2), transparent 58%),
     var(--card-image-bg);
@@ -323,8 +299,8 @@
    Responsive
    -------------------------------------------------------------------------- */
 
-@media (max-width: 900px) {
-  .app-preview {
+@media (max-width: 1040px) {
+  .app-controls {
     grid-template-columns: 1fr;
   }
 }
@@ -341,10 +317,6 @@
 
   .preview-card {
     border-radius: var(--radius-lg);
-  }
-
-  .preview-timeline__eras span:nth-child(even) {
-    display: none;
   }
 }
 
