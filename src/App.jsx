@@ -1,13 +1,19 @@
+import { useState } from 'react'
+import Map from './components/Map/Map.jsx'
 import './App.css'
 
 /**
  * ChronoCanvas — application shell.
  *
- * Phase 1: only the layout skeleton exists. The map (Phase 2), timeline
- * (Phase 3) and gallery + modal (Phases 4–6) are mounted into the
- * corresponding <section> placeholders below as each phase lands.
+ * Shared filter state currently lives here as plain component state so the
+ * upcoming timeline (Phase 3) and gallery (Phases 4–6) can read/write it too.
+ * `selectedCountry` is `{ id, name } | null`.
+ *
+ * TODO: Customize the overall page shell layout in App.css as panels are added.
  */
 export default function App() {
+  const [selectedCountry, setSelectedCountry] = useState(null)
+
   return (
     <div className="app">
       <header className="app-header">
@@ -18,8 +24,8 @@ export default function App() {
       </header>
 
       <main className="app-main">
-        <section className="app-panel app-panel--map" aria-label="World map">
-          <p className="app-placeholder">World map will be mounted here (Phase 2).</p>
+        <section className="app-panel app-panel--map" aria-label="Select a region">
+          <Map selectedCountry={selectedCountry} onSelectCountry={setSelectedCountry} />
         </section>
 
         <section className="app-panel app-panel--timeline" aria-label="Timeline">

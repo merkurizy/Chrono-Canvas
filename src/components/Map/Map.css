@@ -1,0 +1,190 @@
+/* ==========================================================================
+   Map — wireframe styles.
+   Every value below comes from src/styles/theme.css; override tokens there or
+   replace the rules in this file to customize the map's look.
+   TODO: Customize world map styling (colors, hover/active states, transitions, layout).
+   ========================================================================== */
+
+.map {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* TODO: Customize map header (typography, spacing, alignment) */
+.map__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.map__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.map__subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* TODO: Customize map canvas (background, border, border-radius, max-height, overflow) */
+.map__canvas {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--map-bg);
+  border: var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: var(--map-max-height);
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* Ocean / backdrop behind all countries */
+.map__sphere {
+  fill: var(--map-bg);
+  cursor: default;
+}
+
+.map__graticule {
+  fill: none;
+  stroke: var(--map-graticule);
+  stroke-width: 0.5px;
+  pointer-events: none;
+}
+
+.map__countries {
+  /* no layout effect — purely an organizational group */
+}
+
+/* TODO: Customize country base state (fill, stroke, stroke-width, transition) */
+.country {
+  fill: var(--map-country-fill);
+  stroke: var(--map-country-stroke);
+  stroke-width: var(--map-country-stroke-width);
+  stroke-linejoin: round;
+  cursor: pointer;
+  outline: none;
+  transition:
+    fill var(--transition-fast),
+    stroke var(--transition-fast);
+}
+
+/* Hover state hook — applied by Map.jsx while the pointer / keyboard focus is on a country.
+   TODO: Customize country hover state (fill, stroke, cursor, transform, transition). */
+.country.country-hover {
+  fill: var(--map-country-hover-fill);
+}
+
+/* Active state hook — applied by Map.jsx to the selected country.
+   Declared after .country-hover so the active fill wins while hovered.
+   TODO: Customize country active state (fill, stroke, shadow, animation). */
+.country.country-active {
+  fill: var(--map-country-active-fill);
+}
+
+/* Keyboard focus ring drawn as an SVG stroke (outlines don't follow country shapes). */
+.country:focus-visible {
+  stroke: var(--color-focus-ring);
+  stroke-width: var(--map-country-focus-stroke-width, 2px);
+}
+
+/* Decorative outline of the selected country, painted on top of all other paths.
+   TODO: Customize active outline (stroke color/width, glow, dash). */
+.map__active-outline {
+  fill: none;
+  stroke: var(--map-country-active-stroke);
+  stroke-width: var(--map-country-active-stroke-width);
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* TODO: Customize map tooltip (background, text, padding, radius, shadow, font) */
+.map__tooltip {
+  position: absolute;
+  z-index: var(--z-map-tooltip);
+  transform: translate(-50%, calc(-100% - 10px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 220px;
+  padding: var(--map-tooltip-padding);
+  border-radius: var(--map-tooltip-radius);
+  background-color: var(--map-tooltip-bg);
+  color: var(--map-tooltip-text);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map__tooltip-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.map__tooltip-hint {
+  opacity: 0.75;
+}
+
+/* TODO: Customize selection status bar (layout, typography, clear button) */
+.map__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  min-height: 2rem;
+  font-size: var(--font-size-sm);
+}
+
+.map__status-text {
+  color: var(--color-text-muted);
+}
+
+.map__status-label {
+  color: var(--color-text-faint);
+}
+
+.map__status-value {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.map__clear {
+  padding: var(--space-2xs) var(--space-sm);
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.map__clear:hover {
+  background-color: var(--color-bg-subtle);
+  border-color: var(--color-border-strong);
+}
+
+/* TODO: Customize responsive map behavior (e.g. taller canvas or simplified tooltip on small screens) */
+@media (max-width: 640px) {
+  .map__tooltip-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .country,
+  .map__clear {
+    transition: none;
+  }
+}
