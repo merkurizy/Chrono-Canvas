@@ -1,8 +1,8 @@
-import { CalendarRange, Frame, Globe2, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import Atlas from './components/Atlas/Atlas.jsx'
+import Gallery from './components/Gallery/Gallery.jsx'
 import Timeline from './components/Timeline/Timeline.jsx'
 import useFilters from './hooks/useFilters.js'
-import { formatRange } from './utils/timeline.js'
 import './App.css'
 
 /**
@@ -10,10 +10,11 @@ import './App.css'
  *
  * Shared filter state (selected country + timeline span) comes from
  * `useFilters`, which also mirrors it to the URL. Atlas writes the country,
- * Timeline writes the years; the upcoming gallery (Phases 4–6) will read both.
+ * Timeline writes the years, and the Gallery reads both to fetch open-access
+ * artworks from the Art Institute of Chicago and The Met.
  *
- * TODO: Customize the page shell layout in App.css as real panels replace the
- *       gallery preview placeholder below.
+ * TODO: Customize the page shell layout in App.css (header, main column,
+ *       footer) and spacing between the Atlas, Timeline and Gallery panels.
  */
 export default function App() {
   const {
@@ -28,8 +29,6 @@ export default function App() {
     selectPreset,
     resetTimeline,
   } = useFilters()
-
-  const rangeLabel = formatRange(from, to)
 
   return (
     <div className="app">
@@ -57,57 +56,26 @@ export default function App() {
         {/* Hero instrument: globe / map + region readout */}
         <Atlas selectedCountry={selectedCountry} onSelectCountry={selectCountry} />
 
-        <div className="app-controls">
-          {/* Phase 3: timeline slider + era presets */}
-          <Timeline
-            fromPos={fromPos}
-            toPos={toPos}
-            from={from}
-            to={to}
-            activePreset={activePreset}
-            onRangeChange={setRange}
-            onSelectPreset={selectPreset}
-            onReset={resetTimeline}
-          />
+        {/* Era presets + dual-handle timeline slider */}
+        <Timeline
+          fromPos={fromPos}
+          toPos={toPos}
+          from={from}
+          to={to}
+          activePreset={activePreset}
+          onRangeChange={setRange}
+          onSelectPreset={selectPreset}
+          onReset={resetTimeline}
+        />
 
-          {/* TODO: Replace with the artwork gallery in Phases 4–6. The chips
-              below already mirror the live filter state it will consume. */}
-          <section
-            className="preview-card preview-card--gallery"
-            aria-labelledby="preview-gallery-title"
-          >
-            <div className="preview-card__head">
-              <span className="preview-card__icon" aria-hidden="true">
-                <Frame size={15} strokeWidth={2.2} />
-              </span>
-              <div>
-                <h2 className="preview-card__title" id="preview-gallery-title">
-                  Masterpieces, on demand
-                </h2>
-                <p className="preview-card__meta">
-                  Open-access museum works arrive in Phase 4
-                </p>
-              </div>
-            </div>
-
-            <div className="preview-card__filters" aria-label="Active filters">
-              <span className="preview-chip">
-                <Globe2 size={13} strokeWidth={2.2} aria-hidden="true" />
-                {selectedCountry ? selectedCountry.name : 'Worldwide'}
-              </span>
-              <span className="preview-chip">
-                <CalendarRange size={13} strokeWidth={2.2} aria-hidden="true" />
-                {rangeLabel}
-              </span>
-            </div>
-
-            <div className="preview-gallery" aria-hidden="true">
-              <span className="preview-gallery__frame preview-gallery__frame--tall" />
-              <span className="preview-gallery__frame" />
-              <span className="preview-gallery__frame preview-gallery__frame--wide" />
-            </div>
-          </section>
-        </div>
+        {/* Open-access artworks for the live region + era filter */}
+        <Gallery
+          country={selectedCountry}
+          from={from}
+          to={to}
+          onClearCountry={() => selectCountry(null)}
+          onResetTimeline={resetTimeline}
+        />
       </main>
 
       <footer className="app-footer">

@@ -1,7 +1,7 @@
 /* ==========================================================================
-   ChronoCanvas — app shell (top bar, atlas stage slot, controls rail, footer).
+   ChronoCanvas — app shell (top bar, main column, footer).
    Every value references tokens from src/styles/theme.css.
-   TODO: Customize shell spacing, top bar, and preview cards as phases land.
+   TODO: Customize shell spacing, top bar, and page framing as phases land.
    ========================================================================== */
 
 .app {
@@ -107,7 +107,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Main column
+   Main column: Atlas → Timeline → Gallery
    -------------------------------------------------------------------------- */
 
 .app-main {
@@ -119,157 +119,6 @@
   display: flex;
   flex-direction: column;
   gap: clamp(16px, 2vw, 22px);
-}
-
-/* --------------------------------------------------------------------------
-   Controls rail — timeline (live) + gallery preview placeholder
-   -------------------------------------------------------------------------- */
-
-.app-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  gap: clamp(16px, 2vw, 22px);
-  align-items: stretch;
-}
-
-/* TODO: Customize the gallery preview card (surface, border, radius, hover) */
-.preview-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-lg) clamp(18px, 2vw, 26px);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-xl);
-  background:
-    linear-gradient(180deg, rgba(244, 241, 234, 0.03), transparent 45%),
-    var(--color-surface);
-  transition: border-color var(--transition-base);
-}
-
-.preview-card:hover {
-  border-color: var(--color-border);
-}
-
-.preview-card__head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.preview-card__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  margin-top: 2px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background-color: rgba(244, 241, 234, 0.04);
-  color: var(--color-gold);
-}
-
-.preview-card__title {
-  font-family: var(--font-family-display);
-  font-variation-settings: var(--font-variation-display);
-  font-size: clamp(1.3rem, 1.6vw, 1.55rem);
-  font-weight: 520;
-  letter-spacing: -0.015em;
-}
-
-.preview-card__meta {
-  margin-top: 3px;
-  color: var(--color-text-faint);
-  font-size: var(--font-size-sm);
-}
-
-/* Live filter summary chips — show what the gallery will receive */
-.preview-card__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.preview-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  max-width: 100%;
-  padding: 6px 11px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background-color: rgba(244, 241, 234, 0.04);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  line-height: 1.25;
-}
-
-.preview-chip svg {
-  flex: none;
-  color: var(--color-gold);
-}
-
-/* --- Decorative gallery stub --- */
-.preview-gallery {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  margin-top: auto;
-  padding-bottom: 4px;
-}
-
-.preview-gallery__frame {
-  position: relative;
-  flex: 1;
-  height: 78px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background:
-    linear-gradient(135deg, rgba(255, 209, 102, 0.16), transparent 55%),
-    var(--card-image-bg);
-  overflow: hidden;
-}
-
-.preview-gallery__frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgba(244, 241, 234, 0.07) 50%, transparent 70%);
-  transform: translateX(-100%);
-  animation: preview-shimmer 3.6s ease-in-out infinite;
-}
-
-.preview-gallery__frame--tall {
-  height: 102px;
-  background:
-    linear-gradient(160deg, rgba(92, 200, 214, 0.22), transparent 60%),
-    var(--card-image-bg);
-}
-
-.preview-gallery__frame--wide {
-  flex: 1.4;
-  height: 64px;
-  background:
-    linear-gradient(135deg, rgba(230, 57, 70, 0.2), transparent 58%),
-    var(--card-image-bg);
-}
-
-.preview-gallery__frame:nth-child(2)::after {
-  animation-delay: 0.6s;
-}
-
-.preview-gallery__frame:nth-child(3)::after {
-  animation-delay: 1.2s;
-}
-
-@keyframes preview-shimmer {
-  0%,
-  55% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
 }
 
 /* --------------------------------------------------------------------------
@@ -299,12 +148,6 @@
    Responsive
    -------------------------------------------------------------------------- */
 
-@media (max-width: 1040px) {
-  .app-controls {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 560px) {
   .app-brand__tagline {
     display: none;
@@ -313,19 +156,5 @@
   .app-edition {
     padding: 6px 10px;
     font-size: 0.68rem;
-  }
-
-  .preview-card {
-    border-radius: var(--radius-lg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .preview-card {
-    transition: none;
-  }
-
-  .preview-gallery__frame::after {
-    animation: none;
   }
 }
