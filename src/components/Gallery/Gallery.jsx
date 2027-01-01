@@ -1,21 +1,60 @@
+import { useMemo, useState } from 'react'
 import {
+  ArrowUpDown,
   CalendarRange,
   Frame,
+  GalleryVerticalEnd,
   Globe2,
+  LayoutGrid,
   LoaderCircle,
   Plus,
   RotateCcw,
+  Search,
   SearchX,
   TriangleAlert,
+  X,
 } from 'lucide-react'
 import useArtworks from '../../hooks/useArtworks.js'
+import { SOURCE_ORDER, SOURCE_SHORT_LABELS } from '../../services/museums.js'
 import { formatRange, YEAR_MAX, YEAR_MIN } from '../../utils/timeline.js'
 import ArtworkCard from './ArtworkCard.jsx'
 import './Gallery.css'
 
-const SKELETON_COUNT = 10
+const SKELETON_COUNT = 12
 const SKELETONS = Array.from({ length: SKELETON_COUNT }, (_, index) => index)
 const numberFormat = new Intl.NumberFormat('en-US')
+const VIEW_MODE_KEY = 'chronocanvas:gallery-view'
+
+function readStoredViewMode() {
+  try {
+    const value = window.localStorage.getItem(VIEW_MODE_KEY)
+    return value === 'gallery' || value === 'grid' ? value : 'grid'
+  } catch {
+    return 'grid'
+  }
+}
+
+function getComparableYear(artwork, direction) {
+  const start = Number.isFinite(artwork.dateStart) ? artwork.dateStart : null
+  const end = Number.isFinite(artwork.dateEnd) ? artwork.dateEnd : null
+  if (direction === 'oldest') {
+    return start ?? end ?? null
+  }
+  return end ?? start ?? null
+}
+
+function sortArtworks(artworks, sort) {
+  if (sort === 'mixed' || artworks.length <= 1) return artworks
+  const direction = sort === 'oldest' ? 'oldest' : 'newest'
+  return [...artworks].sort((a, b) => {
+    const ya = getComparableYear(a, direction)
+    const yb = getComparableYear(b, direction)
+    if (ya === null && yb === null) return 0
+    if (ya === null) return 1
+    if (yb === null) return -1
+    return direction === 'oldest' ? ya - yb : yb - ya
+  })
+}
 
 function formatCount(value) {
   return numberFormat.format(value)
@@ -29,7 +68,13 @@ function summarize({ status, shown, total }) {
   return `Showing ${formatCount(shown)} of ${formatCount(count)} ${count === 1 ? 'work' : 'works'}`
 }
 
-function emptyCopy({ country, isAllTime, rangeLabel }) {
+function emptyCopy({ country, isAllTime, rangeLabel, query }) {
+  if (query) {
+    return {
+      title: `No matches for “${query}”`,
+      body: 'Try a broader keyword, clear the search, widen the timeline, or enable more sources.',
+    }
+  }
   if (country && !isAllTime) {
     return {
       title: `Nothing from ${country.name} in this era`,
@@ -68,7 +113,21 @@ const CARD_ICON = { size: 15, strokeWidth: 2.2, 'aria-hidden': true }
  *   onClearCountry — () => void, used by the empty state
  *   onResetTimeline — () => void, used by the empty state
  */
-export default function Gallery({ country, from, to, onClearCountry, onResetTimeline }) {
+export default function Gallery({
+  country,
+  from,
+  to,
+  query = '',
+  sources = SOURCE_ORDER,
+  sort = 'mixed',
+  onQueryChange,
+  onToggleSource,
+  onResetSources,
+  onSortChange,
+  onClearCountry,
+  onResetTimeline,
+}) {
+  const [viewMode, setViewMode] = useState(readStoredViewMode)
   const {
     status,
     artworks,
@@ -80,13 +139,26 @@ export default function Gallery({ country, from, to, onClearCountry, onResetTime
     loadMoreError,
     loadMore,
     retry,
-  } = useArtworks({ country, from, to })
+  } = useArtworks({ country, from, to, query, sources })
+
+  const sortedArtworks = useMemo(() => sortArtworks(artworks, sort), [artworks, sort])
+  const trimmedQuery = query.trim()
+  const allSourcesActive = sources.length === SOURCE_ORDER.length
+
+  const chooseViewMode = (mode) => {
+    setViewMode(mode)
+    try {
+      window.localStorage.setItem(VIEW_MODE_KEY, mode)
+    } catch {
+      /* ignore storage errors */
+    }
+  }
 
   const rangeLabel = formatRange(from, to)
   const isAllTime = from <= YEAR_MIN && to >= YEAR_MAX
   const hasCountry = Boolean(country)
   const summary = summarize({ status, shown: artworks.length, total })
-  const empty = emptyCopy({ country, isAllTime, rangeLabel })
+  const empty = emptyCopy({ country, isAllTime, rangeLabel, query: trimmedQuery })
 
   return (
     <section className="gallery" aria-labelledby="gallery-title" aria-busy={status === 'loading'}>
@@ -111,6 +183,72 @@ export default function Gallery({ country, from, to, onClearCountry, onResetTime
         </p>
       </header>
 
+      <div className="gallery__toolbar">
+        <div className="gallery__search">
+          <Search className="gallery__search-icon" size={15} strokeWidth={2.1} aria-hidden="true" />
+          <input
+            type="search"
+            name="search"
+            autoComplete="off"
+            className="gallery__search-input"
+            value={query}
+            onChange={(event) => onQueryChange?.(event.target.value)}
+            placeholder="Search titles, artists, styles, words…"
+            aria-label="Search artworks by keyword"
+          />
+          {query && (
+            <button
+              type="button"
+              className="gallery__search-clear"
+              onClick={() => onQueryChange?.('')}
+              aria-label="Clear search"
+            >
+              <X size={14} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        <div className="gallery__controls">
+          <label className="gallery__sort">
+            <ArrowUpDown size={14} strokeWidth={2.1} aria-hidden="true" />
+            <span className="visually-hidden">Sort artworks</span>
+            <select
+              className="gallery__sort-select"
+              value={sort}
+              onChange={(event) => onSortChange?.(event.target.value)}
+              aria-label="Sort artworks"
+            >
+              <option value="mixed">Default order</option>
+              <option value="oldest">Oldest → Newest</option>
+              <option value="newest">Newest → Oldest</option>
+            </select>
+          </label>
+
+          <div className="gallery__view-switch" role="group" aria-label="Layout mode">
+            <button
+              type="button"
+              className="gallery__view-btn"
+              aria-pressed={viewMode === 'grid'}
+              onClick={() => chooseViewMode('grid')}
+              title="Grid view"
+            >
+              <LayoutGrid size={14} strokeWidth={2.1} aria-hidden="true" />
+              <span>Grid</span>
+            </button>
+            <button
+              type="button"
+              className="gallery__view-btn"
+              aria-pressed={viewMode === 'gallery'}
+              onClick={() => chooseViewMode('gallery')}
+              title="Gallery view"
+            >
+              <GalleryVerticalEnd size={14} strokeWidth={2.1} aria-hidden="true" />
+              <span>Gallery</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div className="gallery__filters" aria-label="Active filters">
         <span className="gallery__chip">
           <Globe2 {...CARD_ICON} />
@@ -120,6 +258,37 @@ export default function Gallery({ country, from, to, onClearCountry, onResetTime
           <CalendarRange {...CARD_ICON} />
           {rangeLabel}
         </span>
+
+        <span className="gallery__filters-divider" aria-hidden="true" />
+
+        <div className="gallery__source-filters" role="group" aria-label="Filter by source">
+          <button
+            type="button"
+            className="gallery__source-pill"
+            aria-pressed={allSourcesActive}
+            onClick={() => onResetSources?.()}
+          >
+            All sources
+          </button>
+          {SOURCE_ORDER.map((sourceId) => {
+            const active = !allSourcesActive && sources.includes(sourceId)
+            return (
+              <button
+                key={sourceId}
+                type="button"
+                className="gallery__source-pill"
+                aria-pressed={active}
+                onClick={() => onToggleSource?.(sourceId)}
+              >
+                <span
+                  className={`artwork-card__source-dot artwork-card__source-dot--${sourceId}`}
+                  aria-hidden="true"
+                />
+                {SOURCE_SHORT_LABELS[sourceId]}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {warning && (
@@ -177,12 +346,32 @@ export default function Gallery({ country, from, to, onClearCountry, onResetTime
           </span>
           <h3 className="gallery__state-title">{empty.title}</h3>
           <p className="gallery__state-text">{empty.body}</p>
-          {(hasCountry || !isAllTime) && (
+          {(hasCountry || !isAllTime || trimmedQuery || !allSourcesActive) && (
             <div className="gallery__state-actions">
-              {!isAllTime && (
+              {trimmedQuery && (
                 <button
                   type="button"
                   className="gallery__action gallery__action--primary"
+                  onClick={() => onQueryChange?.('')}
+                >
+                  <X size={14} strokeWidth={2.2} aria-hidden="true" />
+                  Clear search
+                </button>
+              )}
+              {!allSourcesActive && (
+                <button
+                  type="button"
+                  className="gallery__action"
+                  onClick={() => onResetSources?.()}
+                >
+                  <RotateCcw size={14} strokeWidth={2.2} aria-hidden="true" />
+                  All sources
+                </button>
+              )}
+              {!isAllTime && (
+                <button
+                  type="button"
+                  className={`gallery__action${!trimmedQuery ? ' gallery__action--primary' : ''}`}
                   onClick={onResetTimeline}
                 >
                   <RotateCcw size={14} strokeWidth={2.2} aria-hidden="true" />
@@ -201,10 +390,10 @@ export default function Gallery({ country, from, to, onClearCountry, onResetTime
       )}
 
       {status === 'success' && (
-        <ul className="gallery__grid">
-          {artworks.map((artwork) => (
+        <ul className={`gallery__grid${viewMode === 'gallery' ? ' gallery__grid--gallery' : ''}`}>
+          {sortedArtworks.map((artwork) => (
             <li key={artwork.key} className="gallery__item">
-              <ArtworkCard artwork={artwork} />
+              <ArtworkCard artwork={artwork} viewMode={viewMode} />
             </li>
           ))}
         </ul>

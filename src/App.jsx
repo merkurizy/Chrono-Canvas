@@ -24,6 +24,13 @@ export default function App() {
     toPos,
     from,
     to,
+    query,
+    setQuery,
+    sources,
+    toggleSource,
+    resetSources,
+    sort,
+    setSort,
     activePreset,
     setRange,
     setYears,
@@ -33,23 +40,27 @@ export default function App() {
 
   return (
     <div className="app">
-      {/* TODO: Customize the top bar (brand mark, wordmark, edition chip) */}
+      <a className="skip-link" href="#gallery-title">
+        Skip to collection
+      </a>
+
       <header className="app-header">
         <div className="app-header__inner">
           <a className="app-brand" href="#top" aria-label="ChronoCanvas — back to top">
             <span className="app-brand__mark" aria-hidden="true">
-              <Sparkles size={16} strokeWidth={2} />
+              <Sparkles size={15} strokeWidth={2.1} />
             </span>
             <span className="app-brand__text">
-              <span className="app-brand__name">ChronoCanvas</span>
-              <span className="app-brand__tagline">A night atlas of world art</span>
+              <span className="app-brand__name" translate="no">ChronoCanvas</span>
+              <span className="app-brand__tagline">Historical world art atlas</span>
             </span>
           </a>
 
-          <p className="app-edition">
-            <span className="app-edition__dot" aria-hidden="true" />
-            Vol. 01 · The living map
-          </p>
+          <nav className="app-nav" aria-label="Page sections">
+            <a className="app-nav__link" href="#top">Atlas</a>
+            <a className="app-nav__link" href="#timeline-title">Timeline</a>
+            <a className="app-nav__link" href="#gallery-title">Collection</a>
+          </nav>
         </div>
       </header>
 
@@ -75,6 +86,13 @@ export default function App() {
           country={selectedCountry}
           from={from}
           to={to}
+          query={query}
+          sources={sources}
+          sort={sort}
+          onQueryChange={setQuery}
+          onToggleSource={toggleSource}
+          onResetSources={resetSources}
+          onSortChange={setSort}
           onClearCountry={() => selectCountry(null)}
           onResetTimeline={resetTimeline}
         />

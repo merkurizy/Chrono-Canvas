@@ -14,6 +14,7 @@
  * pointer hover / click on the sphere.
  */
 import { geoBounds, geoContains, geoEquirectangular, geoGraticule10, geoPath } from 'd3-geo'
+import { getHeatmapColor } from '../../services/heatmap.js'
 
 export const TEXTURE_WIDTH = 2048
 export const TEXTURE_HEIGHT = 1024
@@ -123,8 +124,19 @@ export function createHighlightLayer(features) {
     ctx.stroke()
   }
 
-  function draw({ selectedId = null, hoveredId = null } = {}) {
+  function draw({ selectedId = null, hoveredId = null, heatmap = null } = {}) {
     ctx.clearRect(0, 0, TEXTURE_WIDTH, TEXTURE_HEIGHT)
+
+    if (heatmap?.enabled) {
+      const counts = heatmap.counts
+      const maxCount = heatmap.maxCount ?? 0
+      for (const f of features) {
+        const id = featureId(f)
+        if (id === selectedId || id === hoveredId) continue
+        const count = counts?.get(id) ?? 0
+        paint(f, getHeatmapColor(count, maxCount), PAINT.border, 1.1)
+      }
+    }
 
     if (hoveredId && hoveredId !== selectedId) {
       const hovered = featuresById.get(hoveredId)

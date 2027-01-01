@@ -7,7 +7,10 @@ import {
   MAP_WIDTH,
   spherePath,
 } from '../../data/worldMap.js'
+import { getHeatmapColor } from '../../services/heatmap.js'
 import './Map.css'
+
+const countFormat = new Intl.NumberFormat('en-US')
 
 /* Horizontal distance (px) to keep between the tooltip anchor and the canvas edges. */
 const TOOLTIP_EDGE_PADDING = 100
@@ -27,9 +30,10 @@ const TOOLTIP_TOP_PADDING = 48
  * TODO: Customize the country markup here if your styling needs extra
  *       elements/hooks (e.g. per-country gradient defs or labels).
  */
-const CountryPath = memo(function CountryPath({ country, isSelected, isHovered }) {
+const CountryPath = memo(function CountryPath({ country, isSelected, isHovered, fillColor }) {
   const className = [
     'country',
+    fillColor ? 'country-heatmap' : '',
     isHovered ? 'country-hover' : '',
     isSelected ? 'country-active' : '',
   ]
@@ -40,6 +44,7 @@ const CountryPath = memo(function CountryPath({ country, isSelected, isHovered }
     <path
       className={className}
       d={country.path}
+      style={fillColor && !isHovered && !isSelected ? { fill: fillColor } : undefined}
       data-country-id={country.id}
       role="button"
       tabIndex={0}
@@ -63,8 +68,9 @@ const CountryPath = memo(function CountryPath({ country, isSelected, isHovered }
  * region card, so this component only renders the map, its class hooks
  * (`.country-hover`, `.country-active`) and the tooltip.
  */
-export default function Map({ selectedCountry, onSelectCountry }) {
+export default function Map({ selectedCountry, onSelectCountry, heatmap }) {
   const canvasRef = useRef(null)
+  const heatmapEnabled = Boolean(heatmap?.enabled)
 
   /* Hovered country + tooltip anchor, in canvas-relative pixels: { id, name, x, y } | null */
   const [hover, setHover] = useState(null)
@@ -202,6 +208,11 @@ export default function Map({ selectedCountry, onSelectCountry }) {
                 country={country}
                 isSelected={selected?.id === country.id}
                 isHovered={hoveredId === country.id}
+                fillColor={
+                  heatmapEnabled
+                    ? getHeatmapColor(heatmap.counts?.get(country.id) ?? 0, heatmap.maxCount ?? 0)
+                    : null
+                }
               />
             ))}
           </g>
@@ -221,6 +232,14 @@ export default function Map({ selectedCountry, onSelectCountry }) {
             style={{ left: `${hover.x}px`, top: `${hover.y}px` }}
           >
             <span className="map__tooltip-name">{hover.name}</span>
+            {heatmapEnabled && (
+              <span className="map__tooltip-count">
+                {(() => {
+                  const n = heatmap.counts?.get(hover.id) ?? 0
+                  return n > 0 ? `${countFormat.format(n)} works` : 'No indexed works'
+                })()}
+              </span>
+            )}
             <span className="map__tooltip-hint">
               {selectedCountry?.id === hover.id ? 'Click to deselect' : 'Click to select'}
             </span>

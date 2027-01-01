@@ -13,40 +13,40 @@
 :root {
   color-scheme: dark;
 
-  /* TODO: Customize colors — base surfaces (warm ink night) */
-  --color-bg: #0e0c0a;
-  --color-bg-subtle: #15120f;
-  --color-surface: #1a1613;
-  --color-surface-raised: #241f1a;
-  --color-surface-overlay: rgba(10, 8, 7, 0.72);
+  /* Archival Gallery Observatory — base surfaces */
+  --color-bg: #0c0b09;
+  --color-bg-subtle: #11100d;
+  --color-surface: #151310;
+  --color-surface-raised: #1d1a16;
+  --color-surface-overlay: rgba(10, 9, 8, 0.78);
 
-  /* TODO: Customize colors — text */
-  --color-text: #f4f1ea;
-  --color-text-muted: #b9b0a0;
-  --color-text-faint: #857b6c;
-  --color-text-inverse: #14110e;
+  /* Archival parchment & muted stone inks (WCAG AA tuned) */
+  --color-text: #f2ede3;
+  --color-text-muted: #b5ac9d;
+  --color-text-faint: #8e8577;
+  --color-text-inverse: #12100d;
 
-  /* TODO: Customize colors — borders & dividers */
-  --color-border: rgba(244, 241, 234, 0.16);
-  --color-border-strong: rgba(244, 241, 234, 0.34);
-  --color-divider: rgba(244, 241, 234, 0.08);
+  /* Hairline architectural borders & dividers */
+  --color-border: rgba(242, 237, 227, 0.14);
+  --color-border-strong: rgba(242, 237, 227, 0.30);
+  --color-divider: rgba(242, 237, 227, 0.08);
 
-  /* TODO: Customize colors — brand accent & interactive states */
-  --color-accent: #e63946;
-  --color-accent-hover: #ff4d59;
-  --color-accent-active: #c92a37;
-  --color-accent-contrast: #fff9f2;
-  --color-accent-soft: rgba(230, 57, 70, 0.16);
-  --color-gold: #ffd166;
-  --color-teal: #5cc8d6;
+  /* Museum brass primary accent & vermilion selection pin */
+  --color-accent: #d94f4f;
+  --color-accent-hover: #e66060;
+  --color-accent-active: #bc3d3d;
+  --color-accent-contrast: #fffaf4;
+  --color-accent-soft: rgba(217, 79, 79, 0.14);
+  --color-gold: #e0b861;
+  --color-teal: #5ab6c2;
 
-  /* TODO: Customize colors — feedback */
-  --color-focus-ring: #ffd166;
-  --color-success: #7bd389;
-  --color-warning: #f4b942;
-  --color-error: #ff6b6b;
-  --color-success-bg: rgba(123, 211, 137, 0.14);
-  --color-error-bg: rgba(255, 107, 107, 0.14);
+  /* Feedback */
+  --color-focus-ring: #e0b861;
+  --color-success: #79c487;
+  --color-warning: #e0ad4f;
+  --color-error: #e86f6f;
+  --color-success-bg: rgba(121, 196, 135, 0.12);
+  --color-error-bg: rgba(232, 111, 111, 0.12);
 
   /* TODO: Customize colors — flat world map
      `.country-active` and `.country-hover` are applied by Map.jsx; the
@@ -97,16 +97,16 @@
   --timeline-preset-active-text: #14110e;
   --timeline-preset-active-border: #f4f1ea;
 
-  /* TODO: Customize colors — artwork cards */
-  --card-bg: #1a1613;
-  --card-border: rgba(244, 241, 234, 0.12);
-  --card-hover-border: #ffd166;
-  --card-image-bg: #221d18;
-  --card-title: #f4f1ea;
-  --card-meta: #b9b0a0;
-  --card-placeholder-bg: #191512;
-  --skeleton-base: #221d19;
-  --skeleton-shine: #2f2822;
+  /* Artwork cards — museum mat presentation */
+  --card-bg: #151310;
+  --card-border: rgba(242, 237, 227, 0.1);
+  --card-hover-border: rgba(224, 184, 97, 0.65);
+  --card-image-bg: #1c1915;
+  --card-title: #f2ede3;
+  --card-meta: #b5ac9d;
+  --card-placeholder-bg: #141210;
+  --skeleton-base: #1c1915;
+  --skeleton-shine: #27231d;
 
   /* TODO: Customize colors — modal */
   --modal-bg: #1a1613;
@@ -170,30 +170,30 @@
   --border-width-strong: 2px;
   --border-default: var(--border-width) solid var(--color-border);
 
-  /* TODO: Customize shadows & glows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.48);
-  --glow-teal: 0 0 80px rgba(92, 200, 214, 0.18);
-  --glow-gold: 0 0 20px rgba(255, 209, 102, 0.45);
-  --glow-accent: 0 0 24px rgba(230, 57, 70, 0.35);
+  /* Restrained shadows & ambient glows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 24px 58px rgba(0, 0, 0, 0.5);
+  --glow-teal: 0 0 60px rgba(90, 182, 194, 0.14);
+  --glow-gold: 0 0 16px rgba(224, 184, 97, 0.28);
+  --glow-accent: 0 0 16px rgba(217, 79, 79, 0.26);
 
   /* TODO: Customize motion */
   --transition-fast: 140ms cubic-bezier(0.2, 0.7, 0.3, 1);
   --transition-base: 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
   --transition-slow: 380ms cubic-bezier(0.2, 0.7, 0.3, 1);
 
-  /* TODO: Customize layout */
-  --layout-max-width: 1400px;
-  --layout-gutter: clamp(16px, 3vw, 36px);
-  --header-height: 68px;
+  /* Layout hierarchy */
+  --layout-max-width: 1440px;
+  --layout-gutter: clamp(16px, 3vw, 40px);
+  --header-height: 62px;
   --map-max-height: 560px;
-  --gallery-min-card-width: 230px;
-  --gallery-gap: var(--space-lg);
+  --gallery-min-card-width: 240px;
+  --gallery-gap: clamp(14px, 1.5vw, 22px);
   --modal-max-width: 980px;
   --modal-max-height: 90vh;
-  --atlas-radius: 28px;
-  --atlas-rail-width: 320px;
+  --atlas-radius: 22px;
+  --atlas-rail-width: 310px;
   --atlas-min-height: 520px;
   --z-map-tooltip: 20;
   --z-chrome: 30;

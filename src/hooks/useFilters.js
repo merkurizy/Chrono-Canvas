@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { countriesById } from '../data/worldMap.js'
+import { SOURCE_ORDER } from '../services/museums.js'
 import {
   getActivePresetId,
   getPresetById,
@@ -14,7 +15,12 @@ import {
 const PARAM_COUNTRY = 'country'
 const PARAM_FROM = 'from'
 const PARAM_TO = 'to'
+const PARAM_QUERY = 'q'
+const PARAM_SOURCES = 'sources'
+const PARAM_SORT = 'sort'
 const URL_SYNC_DELAY_MS = 140
+
+const VALID_SORTS = new Set(['mixed', 'oldest', 'newest'])
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
 const clampPosition = (value) => clamp(Math.round(value), 0, POSITION_MAX)
@@ -46,7 +52,14 @@ function normalizeYearRange(fromYear, toYear) {
  * Missing or malformed values fall back to "whole world, all time".
  */
 function readFiltersFromUrl() {
-  const fallback = { country: null, from: YEAR_MIN, to: YEAR_MAX }
+  const fallback = {
+    country: null,
+    from: YEAR_MIN,
+    to: YEAR_MAX,
+    query: '',
+    sources: [...SOURCE_ORDER],
+    sort: 'mixed',
+  }
   try {
     const params = new URLSearchParams(window.location.search)
 
@@ -61,9 +74,26 @@ function readFiltersFromUrl() {
     let to = Number.isFinite(parsedTo) ? parsedTo : YEAR_MAX
     if (from > to) [from, to] = [to, from]
 
+    const query = (params.get(PARAM_QUERY) ?? '').trim()
+
+    const sourcesParam = params.get(PARAM_SOURCES)
+    const parsedSources = sourcesParam
+      ? sourcesParam
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => SOURCE_ORDER.includes(s))
+      : []
+    const sources = parsedSources.length > 0 ? [...new Set(parsedSources)] : [...SOURCE_ORDER]
+
+    const sortParam = params.get(PARAM_SORT)
+    const sort = VALID_SORTS.has(sortParam) ? sortParam : 'mixed'
+
     return {
       country,
       ...normalizeYearRange(from, to),
+      query,
+      sources,
+      sort,
     }
   } catch {
     return fallback
@@ -93,12 +123,26 @@ export default function useFilters() {
         params.delete(PARAM_COUNTRY)
         params.delete(PARAM_FROM)
         params.delete(PARAM_TO)
+        params.delete(PARAM_QUERY)
+        params.delete(PARAM_SOURCES)
+        params.delete(PARAM_SORT)
 
         if (filters.country) params.set(PARAM_COUNTRY, filters.country.id)
 
         if (filters.from > YEAR_MIN || filters.to < YEAR_MAX) {
           params.set(PARAM_FROM, String(filters.from))
           params.set(PARAM_TO, String(filters.to))
+        }
+
+        const trimmedQuery = filters.query.trim()
+        if (trimmedQuery) params.set(PARAM_QUERY, trimmedQuery)
+
+        if (filters.sources.length > 0 && filters.sources.length < SOURCE_ORDER.length) {
+          params.set(PARAM_SOURCES, filters.sources.join(','))
+        }
+
+        if (filters.sort !== 'mixed') {
+          params.set(PARAM_SORT, filters.sort)
         }
 
         const query = params.toString()
@@ -146,10 +190,51 @@ export default function useFilters() {
     [setYears],
   )
 
+  const setQuery = useCallback((nextQuery) => {
+    setFilters((prev) => {
+      if (prev.query === nextQuery) return prev
+      return { ...prev, query: nextQuery }
+    })
+  }, [])
+
+  const toggleSource = useCallback((sourceId) => {
+    if (!SOURCE_ORDER.includes(sourceId)) return
+    setFilters((prev) => {
+      const has = prev.sources.includes(sourceId)
+      if (has && prev.sources.length === 1) {
+        // Don't leave zero sources active — toggling the last active source resets to all.
+        return { ...prev, sources: [...SOURCE_ORDER] }
+      }
+      const next = has
+        ? prev.sources.filter((id) => id !== sourceId)
+        : SOURCE_ORDER.filter((id) => id === sourceId || prev.sources.includes(id))
+      return { ...prev, sources: next }
+    })
+  }, [])
+
+  const resetSources = useCallback(() => {
+    setFilters((prev) => {
+      if (prev.sources.length === SOURCE_ORDER.length) return prev
+      return { ...prev, sources: [...SOURCE_ORDER] }
+    })
+  }, [])
+
+  const setSort = useCallback((nextSort) => {
+    if (!VALID_SORTS.has(nextSort)) return
+    setFilters((prev) => (prev.sort === nextSort ? prev : { ...prev, sort: nextSort }))
+  }, [])
+
   const resetTimeline = useCallback(() => setYears(YEAR_MIN, YEAR_MAX), [setYears])
 
   const resetFilters = useCallback(() => {
-    setFilters({ country: null, from: YEAR_MIN, to: YEAR_MAX })
+    setFilters({
+      country: null,
+      from: YEAR_MIN,
+      to: YEAR_MAX,
+      query: '',
+      sources: [...SOURCE_ORDER],
+      sort: 'mixed',
+    })
   }, [])
 
   const fromPos = useMemo(() => yearToPosition(filters.from), [filters.from])
@@ -166,6 +251,13 @@ export default function useFilters() {
     toPos,
     from: filters.from,
     to: filters.to,
+    query: filters.query,
+    setQuery,
+    sources: filters.sources,
+    toggleSource,
+    resetSources,
+    sort: filters.sort,
+    setSort,
     activePreset,
     setRange,
     setYears,

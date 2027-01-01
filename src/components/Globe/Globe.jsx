@@ -100,14 +100,18 @@ function createStars() {
  *       `--glass-*` tokens in src/styles/theme.css. Texture paint colors live
  *       in the PAINT table of globeTexture.js.
  */
-export default function Globe({ selectedCountry, onSelectCountry, onUnavailable }) {
+const countFormat = new Intl.NumberFormat('en-US')
+
+export default function Globe({ selectedCountry, onSelectCountry, onUnavailable, heatmap }) {
   const containerRef = useRef(null)
   const apiRef = useRef(null)
   const onSelectRef = useRef(onSelectCountry)
   const onUnavailableRef = useRef(onUnavailable)
   const selectedIdRef = useRef(selectedCountry?.id ?? null)
   const hoveredIdRef = useRef(null)
+  const heatmapRef = useRef(heatmap)
   const spinningRef = useRef(true)
+  const heatmapEnabled = Boolean(heatmap?.enabled)
 
   /* Tooltip state: { id, name, x, y } (container-relative pixels) or null. */
   const [hover, setHover] = useState(null)
@@ -122,11 +126,16 @@ export default function Globe({ selectedCountry, onSelectCountry, onUnavailable 
     onUnavailableRef.current = onUnavailable
   }, [onUnavailable])
 
-  /* Keep the highlight texture in sync with the selected country. */
+  /* Keep the highlight texture in sync with the selected country and heatmap. */
   useEffect(() => {
     selectedIdRef.current = selectedCountry?.id ?? null
     apiRef.current?.redrawHighlight()
   }, [selectedCountry])
+
+  useEffect(() => {
+    heatmapRef.current = heatmap
+    apiRef.current?.redrawHighlight()
+  }, [heatmap])
 
   /* Spin toggle from the controls. */
   useEffect(() => {
@@ -264,7 +273,11 @@ export default function Globe({ selectedCountry, onSelectCountry, onUnavailable 
     const locateCountry = createCountryLocator(countryFeatures)
 
     function redrawHighlight() {
-      highlight.draw({ selectedId: selectedIdRef.current, hoveredId: hoveredIdRef.current })
+      highlight.draw({
+        selectedId: selectedIdRef.current,
+        hoveredId: hoveredIdRef.current,
+        heatmap: heatmapRef.current,
+      })
       highlightTexture.needsUpdate = true
     }
 
@@ -551,6 +564,14 @@ export default function Globe({ selectedCountry, onSelectCountry, onUnavailable 
           style={{ left: `${hover.x}px`, top: `${hover.y}px` }}
         >
           <span className="globe__tooltip-name">{hover.name}</span>
+          {heatmapEnabled && (
+            <span className="map__tooltip-count">
+              {(() => {
+                const n = heatmap.counts?.get(hover.id) ?? 0
+                return n > 0 ? `${countFormat.format(n)} works` : 'No indexed works'
+              })()}
+            </span>
+          )}
           <span className="globe__tooltip-hint">
             {selectedCountry?.id === hover.id ? 'Click to deselect' : 'Click to select'}
           </span>

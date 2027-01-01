@@ -83,7 +83,7 @@ PLACE_ALIASES['Solomon Islands'] = PLACE_ALIASES['Solomon Is.']
    Design Reviewed — WordPress `country` taxonomy term IDs
    -------------------------------------------------------------------------- */
 
-const DESIGN_REVIEWED_COUNTRIES = {
+export const DESIGN_REVIEWED_COUNTRIES = {
   'United States of America': 3692, // term name: "America"
   Argentina: 3512,
   Australia: 3915,
@@ -140,7 +140,7 @@ export const DESIGN_REVIEWED_PLACE_NAMES = {
    Wikimedia Commons — Category:Posters by country subcategories
    -------------------------------------------------------------------------- */
 
-const COMMONS_POSTER_CATEGORIES = {
+export const COMMONS_POSTER_CATEGORIES = {
   Afghanistan: 'Posters of Afghanistan',
   Algeria: 'Posters of Algeria',
   Argentina: 'Posters of Argentina',
@@ -305,3 +305,44 @@ export function resolveMuseumPlaces(countryName) {
       : (CMA_CULTURES[countryName] ?? countryName),
   }
 }
+
+/**
+ * Curated list of canonical country names queried when building the global
+ * heatmap across sources that lack a single bulk-aggregation endpoint.
+ * Includes every Design Reviewed country plus major museum collections.
+ */
+export const HEATMAP_COUNTRY_NAMES = [
+  ...new Set([
+    ...Object.keys(DESIGN_REVIEWED_COUNTRIES),
+    'Iran',
+    'Turkey',
+    'Ukraine',
+    'Ireland',
+    'Colombia',
+    'Chile',
+    'Peru',
+    'Thailand',
+    'Vietnam',
+    'Indonesia',
+    'Philippines',
+    'Pakistan',
+    'Nigeria',
+    'Kenya',
+    'Algeria',
+    'Tunisia',
+    'Syria',
+    'Lithuania',
+    'Slovakia',
+    'Slovenia',
+    'Croatia',
+    'Serbia',
+    'Armenia',
+    'Georgia',
+    'Cuba',
+    'Venezuela',
+    'Bolivia',
+    'Taiwan',
+    'Nepal',
+    'Myanmar',
+  ]),
+]

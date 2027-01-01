@@ -126,6 +126,12 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.map__tooltip-count {
+  font-weight: var(--font-weight-medium);
+  color: #c92a37;
+  font-variant-numeric: tabular-nums;
+}
+
 .map__tooltip-hint {
   opacity: 0.62;
 }

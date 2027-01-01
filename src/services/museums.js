@@ -77,7 +77,7 @@ const CMA_VISUAL_TYPES = new Set([
   'Album',
 ])
 
-export const DEFAULT_PAGE_SIZE = 10
+export const DEFAULT_PAGE_SIZE = 24
 
 export const SOURCE_LABELS = {
   aic: 'Art Institute of Chicago',
@@ -87,11 +87,19 @@ export const SOURCE_LABELS = {
   cma: 'Cleveland Museum of Art',
 }
 
+export const SOURCE_SHORT_LABELS = {
+  dr: 'Design Reviewed',
+  commons: 'Commons',
+  aic: 'Art Institute',
+  met: 'The Met',
+  cma: 'Cleveland',
+}
+
 /*
  * The Art Institute's search endpoint paginates with `page` (not `offset`),
  * so its requests use a fixed page size.
  */
-const AIC_BATCH_LIMIT = 5
+const AIC_BATCH_LIMIT = 12
 
 const AIC_FIELDS = [
   'id',
@@ -147,7 +155,7 @@ const DESIGN_REVIEWED_DECADES = [
 ]
 
 /** Display order for interleaving, error notices and source dots. */
-const SOURCE_ORDER = ['dr', 'commons', 'aic', 'met', 'cma']
+export const SOURCE_ORDER = ['dr', 'commons', 'aic', 'met', 'cma']
 
 /* --------------------------------------------------------------------------
    Small utilities
@@ -389,12 +397,16 @@ function rangeFromText(input) {
    Art Institute of Chicago
    -------------------------------------------------------------------------- */
 
-function buildAicUrl({ places, from, to, page }) {
+function buildAicUrl({ places, from, to, query, page }) {
   const parts = [
     'query[bool][must][0][term][is_public_domain]=true',
     `query[bool][must][1][range][date_end][gte]=${from}`,
     `query[bool][must][2][range][date_start][lte]=${to}`,
   ]
+
+  if (query) {
+    parts.unshift(`q=${encodeURIComponent(query)}`)
+  }
 
   const aicPlaces = places.aic
   if (aicPlaces?.length === 1) {
@@ -417,8 +429,8 @@ function buildAicUrl({ places, from, to, page }) {
   return `${AIC_BASE}/artworks/search?${parts.join('&')}`
 }
 
-async function searchAic({ places, from, to, page, signal }) {
-  const url = buildAicUrl({ places, from, to, page })
+async function searchAic({ places, from, to, query, page, signal }) {
+  const url = buildAicUrl({ places, from, to, query, page })
   const data = await fetchJson(url, {
     signal,
     headers: { 'AIC-User-Agent': AIC_USER_AGENT },
@@ -427,11 +439,12 @@ async function searchAic({ places, from, to, page, signal }) {
   })
   return {
     rows: Array.isArray(data?.data) ? data.data : [],
+    iiifBase: String(data?.config?.iiif_url || AIC_IIIF_BASE).replace(/\/+$/, ''),
     total: Number.isFinite(data?.pagination?.total) ? data.pagination.total : 0,
   }
 }
 
-function normalizeAicArtwork(raw, from, to) {
+function normalizeAicArtwork(raw, from, to, iiifBase = AIC_IIIF_BASE) {
   if (!raw?.id || !raw.image_id) return null
   if (!raw.is_public_domain) return null
 
@@ -445,6 +458,7 @@ function normalizeAicArtwork(raw, from, to) {
     firstLine(raw.artist_display) ||
     'Unknown artist'
   const imageAlt = String(raw.thumbnail?.alt_text ?? '').trim() || title
+  const base = `${iiifBase}/${raw.image_id}`
 
   return {
     key: `aic:${raw.id}`,
@@ -463,7 +477,13 @@ function normalizeAicArtwork(raw, from, to) {
     classification: String(raw.classification_title ?? '').trim(),
     reference: String(raw.main_reference_number ?? '').trim(),
     shortDescription: String(raw.short_description ?? '').trim(),
-    imageUrl: `${AIC_IIIF_BASE}/${raw.image_id}/full/600,/0/default.jpg`,
+    // 843px is AIC's standard cached IIIF derivative; fall back to smaller
+    // cached sizes before falling back to the embedded LQIP preview.
+    imageUrl: `${base}/full/843,/0/default.jpg`,
+    imageFallbackUrls: [
+      `${base}/full/400,/0/default.jpg`,
+      `${base}/full/200,/0/default.jpg`,
+    ],
     imageFallback: raw.thumbnail?.lqip ?? null,
     imageAlt,
     museumUrl: `${AIC_PAGE_WEBSITE}/${raw.id}`,
@@ -474,7 +494,7 @@ function normalizeAicArtwork(raw, from, to) {
    The Met
    -------------------------------------------------------------------------- */
 
-async function searchMet({ places, from, to, offset, limit, signal }) {
+async function searchMet({ places, from, to, query, offset, limit, signal }) {
   // The Met's date filter can miss works whose date range straddles the
   // requested window, so widen the server query and filter precisely below.
   const pad = 25
@@ -489,6 +509,7 @@ async function searchMet({ places, from, to, offset, limit, signal }) {
     offset: String(offset),
   })
   if (places.met) params.set('geoLocation', places.met)
+  if (query) params.set('q', query)
 
   const url = `${MET_BASE}/v1.1/search?${params.toString()}`
   const data = await fetchJson(url, {
@@ -598,7 +619,7 @@ function designReviewedDecades(from, to) {
   return ids
 }
 
-function buildDesignReviewedUrl({ places, from, to, page }) {
+function buildDesignReviewedUrl({ places, from, to, query, page }) {
   const params = new URLSearchParams({
     rest_route: DR_REST_ROUTE,
     per_page: String(DR_BATCH_LIMIT),
@@ -607,6 +628,7 @@ function buildDesignReviewedUrl({ places, from, to, page }) {
     _fields: DR_FIELDS,
   })
   if (places.dr !== null) params.set('country', String(places.dr))
+  if (query) params.set('search', query)
   const decades = designReviewedDecades(from, to)
   if (Array.isArray(decades) && decades.length > 0) {
     params.set('decade', decades.join(','))
@@ -685,7 +707,7 @@ function normalizeDrArtwork(raw, from, to) {
   }
 }
 
-async function takeDesignReviewed({ places, from, to, needed, state, signal }) {
+async function takeDesignReviewed({ places, from, to, query, needed, state, signal }) {
   const items = []
   if (needed <= 0) return items
 
@@ -711,7 +733,7 @@ async function takeDesignReviewed({ places, from, to, needed, state, signal }) {
 
   let rounds = 0
   while (items.length < needed && !local.exhausted && rounds < 4) {
-    const url = buildDesignReviewedUrl({ places, from, to, page: local.page })
+    const url = buildDesignReviewedUrl({ places, from, to, query, page: local.page })
     const batch = await fetchJson(url, {
       signal,
       headers: { Accept: 'application/json' },
@@ -780,10 +802,17 @@ function commonsDatePlan(from, to) {
   return { impossible: false, yearTokens, filterDates: true }
 }
 
-function buildCommonsQuery(category, yearTokens) {
-  let query = `deepcat:"${category}" filetype:bitmap`
-  if (yearTokens) query += ` (${yearTokens.join(' OR ')})`
-  return query
+function buildCommonsQuery(category, yearTokens, searchTerm) {
+  const parts = []
+  if (category) {
+    parts.push(`deepcat:"${category}"`)
+  } else {
+    parts.push('deepcat:"Posters by country"')
+  }
+  parts.push('filetype:bitmap')
+  if (searchTerm) parts.push(searchTerm)
+  if (yearTokens) parts.push(`(${yearTokens.join(' OR ')})`)
+  return parts.join(' ')
 }
 
 function stripUploadedNote(text) {
@@ -891,6 +920,7 @@ async function takeCommons({
   countryName,
   from,
   to,
+  query: searchTerm,
   needed,
   state,
   signal,
@@ -922,7 +952,7 @@ async function takeCommons({
   // 50-file page per take; the paging engine's top-up rounds can ask for more.
   let rounds = 0
   while (items.length < needed && !local.exhausted && rounds < 1) {
-    const query = buildCommonsQuery(places.commons, plan.yearTokens)
+    const query = buildCommonsQuery(places.commons, plan.yearTokens, searchTerm)
     const params = new URLSearchParams({
       action: 'query',
       format: 'json',
@@ -1112,7 +1142,7 @@ function normalizeCmaArtwork(raw, from, to, expectedCulture) {
   }
 }
 
-async function takeCma({ places, from, to, needed, state, signal }) {
+async function takeCma({ places, from, to, query, needed, state, signal }) {
   const items = []
   if (needed <= 0) return items
 
@@ -1143,6 +1173,7 @@ async function takeCma({ places, from, to, needed, state, signal }) {
       chronocanvas: '1',
     })
     if (places.cma) params.set('culture', places.cma)
+    if (query) params.set('q', query)
 
     const data = await fetchJson(`${CMA_BASE}?${params.toString()}`, {
       signal,
@@ -1187,7 +1218,7 @@ async function takeCma({ places, from, to, needed, state, signal }) {
    Source "take" helpers — fill up to `needed` usable artworks
    -------------------------------------------------------------------------- */
 
-async function takeAic({ places, from, to, needed, state, signal }) {
+async function takeAic({ places, from, to, query, needed, state, signal }) {
   const items = []
   if (needed <= 0 || state.exhausted) return items
   if (places.aic !== null && places.aic.length === 0) {
@@ -1203,6 +1234,7 @@ async function takeAic({ places, from, to, needed, state, signal }) {
       places,
       from,
       to,
+      query,
       page: local.page,
       signal,
     })
@@ -1214,7 +1246,7 @@ async function takeAic({ places, from, to, needed, state, signal }) {
 
     for (const row of batch.rows) {
       if (items.length >= needed) break
-      const artwork = normalizeAicArtwork(row, from, to)
+      const artwork = normalizeAicArtwork(row, from, to, batch.iiifBase)
       if (artwork) items.push(artwork)
     }
     rounds += 1
@@ -1223,7 +1255,7 @@ async function takeAic({ places, from, to, needed, state, signal }) {
   return items
 }
 
-async function takeMet({ places, from, to, needed, state, signal }) {
+async function takeMet({ places, from, to, query, needed, state, signal }) {
   const items = []
   if (needed <= 0 || state.exhausted) return items
   if (places.met === null && places.worldwide === false) {
@@ -1240,6 +1272,7 @@ async function takeMet({ places, from, to, needed, state, signal }) {
       places,
       from,
       to,
+      query,
       offset: local.offset,
       limit: remaining,
       signal,
@@ -1336,13 +1369,14 @@ function stateTotal(id, state) {
   return state.total
 }
 
-function sourceAvailability(places, hasPlaceFilter, countryName) {
+function sourceAvailability(places, hasPlaceFilter, countryName, enabledSources, query) {
+  const allowed = (id) => !enabledSources || enabledSources.includes(id)
   return {
-    aic: !hasPlaceFilter || (Array.isArray(places.aic) && places.aic.length > 0),
-    met: !hasPlaceFilter || places.met !== null,
-    dr: !hasPlaceFilter || places.dr !== null,
-    commons: Boolean(countryName) && places.commons !== null,
-    cma: !hasPlaceFilter || places.cma !== null,
+    aic: allowed('aic') && (!hasPlaceFilter || (Array.isArray(places.aic) && places.aic.length > 0)),
+    met: allowed('met') && (!hasPlaceFilter || places.met !== null),
+    dr: allowed('dr') && (!hasPlaceFilter || places.dr !== null),
+    commons: allowed('commons') && ((Boolean(countryName) && places.commons !== null) || (!hasPlaceFilter && Boolean(query))),
+    cma: allowed('cma') && (!hasPlaceFilter || places.cma !== null),
   }
 }
 
@@ -1413,15 +1447,22 @@ export async function searchArtworks({
   countryName = null,
   from,
   to,
+  query = '',
+  sources = null,
   cursor,
   pageSize = DEFAULT_PAGE_SIZE,
   signal,
 } = {}) {
+  const trimmedQuery = String(query ?? '').trim()
+  const enabledSources =
+    Array.isArray(sources) && sources.length > 0
+      ? sources.filter((id) => SOURCE_ORDER.includes(id))
+      : null
   const places = resolveMuseumPlaces(countryName)
   const hasPlaceFilter = Boolean(countryName)
   const nextCursor = cloneCursor(cursor)
-  const ctx = { places, countryName, hasPlaceFilter, from, to }
-  const available = sourceAvailability(places, hasPlaceFilter, countryName)
+  const ctx = { places, countryName, hasPlaceFilter, from, to, query: trimmedQuery }
+  const available = sourceAvailability(places, hasPlaceFilter, countryName, enabledSources, trimmedQuery)
   const errors = Object.fromEntries(SOURCE_ORDER.map((id) => [id, null]))
   const collected = Object.fromEntries(SOURCE_ORDER.map((id) => [id, []]))
   const attempted = new Set()

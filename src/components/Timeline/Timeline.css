@@ -4,20 +4,19 @@
    `--color-*`, `--space-*`). TODO: Customize as noted below.
    ========================================================================== */
 
-/* TODO: Customize the timeline card (surface, glows, border, radius, padding) */
 .timeline {
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
-  padding: var(--space-lg) clamp(18px, 2vw, 26px);
+  padding: var(--space-lg) clamp(18px, 2vw, 28px);
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-xl);
-  background:
-    radial-gradient(90% 120% at 0% 100%, var(--color-accent-soft), transparent 58%),
-    radial-gradient(120% 140% at 100% 0%, rgba(255, 209, 102, 0.06), transparent 55%),
-    linear-gradient(180deg, rgba(244, 241, 234, 0.03), transparent 45%),
-    var(--color-surface);
+  background-color: var(--color-surface);
   transition: border-color var(--transition-base);
+}
+
+.timeline__title {
+  scroll-margin-top: calc(var(--header-height) + 28px);
 }
 
 .timeline:hover {
@@ -161,10 +160,8 @@
   margin-right: 2px;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .timeline__year-field {

@@ -34,10 +34,20 @@ function errorMessage(error) {
  *
  * `status`: 'loading' | 'success' | 'empty' | 'error'.
  */
-export default function useArtworks({ country, from, to, pageSize, debounceMs = DEBOUNCE_MS }) {
+export default function useArtworks({
+  country,
+  from,
+  to,
+  query = '',
+  sources = null,
+  pageSize,
+  debounceMs = DEBOUNCE_MS,
+}) {
   const countryName = country?.name ?? null
+  const normalizedQuery = String(query ?? '').trim()
+  const sourcesKey = Array.isArray(sources) ? sources.join(',') : ''
   const [attempt, setAttempt] = useState(0)
-  const queryKey = `${countryName ?? ''}|${from}|${to}|${pageSize ?? ''}|${attempt}`
+  const queryKey = `${countryName ?? ''}|${from}|${to}|${normalizedQuery}|${sourcesKey}|${pageSize ?? ''}|${attempt}`
   const [state, setState] = useState(() => ({ ...INITIAL_DATA, queryKey }))
 
   /* A new filter/retry starts from a clean loading slate before the effect runs. */
@@ -70,6 +80,8 @@ export default function useArtworks({ country, from, to, pageSize, debounceMs = 
           countryName,
           from,
           to,
+          query: normalizedQuery,
+          sources,
           cursor: createSearchCursor(),
           pageSize,
           signal: controller.signal,
@@ -107,7 +119,7 @@ export default function useArtworks({ country, from, to, pageSize, debounceMs = 
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [countryName, from, to, pageSize, debounceMs, attempt, queryKey])
+  }, [countryName, from, to, normalizedQuery, sources, sourcesKey, pageSize, debounceMs, attempt, queryKey])
 
   const loadMore = useCallback(async () => {
     if (loadingMoreRef.current) return
@@ -125,6 +137,8 @@ export default function useArtworks({ country, from, to, pageSize, debounceMs = 
         countryName,
         from,
         to,
+        query: normalizedQuery,
+        sources,
         cursor,
         pageSize,
         signal: controller.signal,
@@ -158,7 +172,7 @@ export default function useArtworks({ country, from, to, pageSize, debounceMs = 
         loadingMoreRef.current = false
       }
     }
-  }, [countryName, from, to, pageSize])
+  }, [countryName, from, to, normalizedQuery, sources, pageSize])
 
   const retry = useCallback(() => setAttempt((value) => value + 1), [])
 
