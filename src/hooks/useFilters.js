@@ -27,13 +27,26 @@ function normalizeCountry(country) {
   return { id: known.id, name: known.name }
 }
 
+/** Clamp typed years into the timeline's calendar span, ordering them low → high. */
+function normalizeYearRange(fromYear, toYear) {
+  const parsedFrom = Number(fromYear)
+  const parsedTo = Number(toYear)
+  let from = Number.isFinite(parsedFrom) ? Math.round(parsedFrom) : YEAR_MIN
+  let to = Number.isFinite(parsedTo) ? Math.round(parsedTo) : YEAR_MAX
+  if (from > to) [from, to] = [to, from]
+  return {
+    from: clamp(from, YEAR_MIN, YEAR_MAX),
+    to: clamp(to, YEAR_MIN, YEAR_MAX),
+  }
+}
+
 /**
  * Read the initial filter state from the URL so views are shareable:
  *   ?country=380&from=1400&to=1600
  * Missing or malformed values fall back to "whole world, all time".
  */
 function readFiltersFromUrl() {
-  const fallback = { country: null, fromPos: 0, toPos: POSITION_MAX }
+  const fallback = { country: null, from: YEAR_MIN, to: YEAR_MAX }
   try {
     const params = new URLSearchParams(window.location.search)
 
@@ -44,16 +57,13 @@ function readFiltersFromUrl() {
     const toParam = params.get(PARAM_TO)
     const parsedFrom = fromParam !== null && fromParam.trim() !== '' ? Number(fromParam) : NaN
     const parsedTo = toParam !== null && toParam.trim() !== '' ? Number(toParam) : NaN
-    let fromYear = Number.isFinite(parsedFrom) ? parsedFrom : YEAR_MIN
-    let toYear = Number.isFinite(parsedTo) ? parsedTo : YEAR_MAX
-    if (fromYear > toYear) [fromYear, toYear] = [toYear, fromYear]
-    fromYear = clamp(fromYear, YEAR_MIN, YEAR_MAX)
-    toYear = clamp(toYear, YEAR_MIN, YEAR_MAX)
+    let from = Number.isFinite(parsedFrom) ? parsedFrom : YEAR_MIN
+    let to = Number.isFinite(parsedTo) ? parsedTo : YEAR_MAX
+    if (from > to) [from, to] = [to, from]
 
     return {
       country,
-      fromPos: yearToPosition(fromYear),
-      toPos: yearToPosition(toYear),
+      ...normalizeYearRange(from, to),
     }
   } catch {
     return fallback
@@ -65,11 +75,12 @@ function readFiltersFromUrl() {
  *
  * Owns the two filters the whole app consumes:
  *   - `selectedCountry` — `{ id, name } | null`
- *   - the timeline span — integer rail positions plus derived calendar years
+ *   - the era span — exact calendar years (typed or read from the URL) plus
+ *     slider positions derived from them
  *
  * State is mirrored to the URL (debounced, via `replaceState`) so a filtered
- * view can be bookmarked or shared. Phases 4+ (gallery/data fetching) only
- * need to read the returned values.
+ * view can be bookmarked or shared. Typed years are stored exactly; the
+ * timeline's handles simply snap to the nearest rail position.
  */
 export default function useFilters() {
   const [filters, setFilters] = useState(readFiltersFromUrl)
@@ -85,11 +96,9 @@ export default function useFilters() {
 
         if (filters.country) params.set(PARAM_COUNTRY, filters.country.id)
 
-        const fromYear = positionToYear(filters.fromPos)
-        const toYear = positionToYear(filters.toPos)
-        if (fromYear > YEAR_MIN || toYear < YEAR_MAX) {
-          params.set(PARAM_FROM, String(fromYear))
-          params.set(PARAM_TO, String(toYear))
+        if (filters.from > YEAR_MIN || filters.to < YEAR_MAX) {
+          params.set(PARAM_FROM, String(filters.from))
+          params.set(PARAM_TO, String(filters.to))
         }
 
         const query = params.toString()
@@ -113,45 +122,53 @@ export default function useFilters() {
     })
   }, [])
 
+  /** Set an exact year span (used by typed inputs and era presets). */
+  const setYears = useCallback((fromYear, toYear) => {
+    const next = normalizeYearRange(fromYear, toYear)
+    setFilters((prev) => {
+      if (prev.from === next.from && prev.to === next.to) return prev
+      return { ...prev, from: next.from, to: next.to }
+    })
+  }, [])
+
+  /** Set the span from slider positions, snapping to the nearest years. */
   const setRange = useCallback((fromPos, toPos) => {
     const nextFrom = clampPosition(Math.min(fromPos, toPos))
     const nextTo = clampPosition(Math.max(fromPos, toPos))
-    setFilters((prev) => {
-      if (prev.fromPos === nextFrom && prev.toPos === nextTo) return prev
-      return { ...prev, fromPos: nextFrom, toPos: nextTo }
-    })
-  }, [])
+    setYears(positionToYear(nextFrom), positionToYear(nextTo))
+  }, [setYears])
 
   const selectPreset = useCallback(
     (presetId) => {
       const preset = getPresetById(presetId)
-      if (preset) setRange(preset.from, preset.to)
+      if (preset) setYears(positionToYear(preset.from), positionToYear(preset.to))
     },
-    [setRange],
+    [setYears],
   )
 
-  const resetTimeline = useCallback(() => setRange(0, POSITION_MAX), [setRange])
+  const resetTimeline = useCallback(() => setYears(YEAR_MIN, YEAR_MAX), [setYears])
 
   const resetFilters = useCallback(() => {
-    setFilters({ country: null, fromPos: 0, toPos: POSITION_MAX })
+    setFilters({ country: null, from: YEAR_MIN, to: YEAR_MAX })
   }, [])
 
-  const from = useMemo(() => positionToYear(filters.fromPos), [filters.fromPos])
-  const to = useMemo(() => positionToYear(filters.toPos), [filters.toPos])
+  const fromPos = useMemo(() => yearToPosition(filters.from), [filters.from])
+  const toPos = useMemo(() => yearToPosition(filters.to), [filters.to])
   const activePreset = useMemo(
-    () => getActivePresetId(filters.fromPos, filters.toPos),
-    [filters.fromPos, filters.toPos],
+    () => getActivePresetId(fromPos, toPos),
+    [fromPos, toPos],
   )
 
   return {
     selectedCountry: filters.country,
     selectCountry,
-    fromPos: filters.fromPos,
-    toPos: filters.toPos,
-    from,
-    to,
+    fromPos,
+    toPos,
+    from: filters.from,
+    to: filters.to,
     activePreset,
     setRange,
+    setYears,
     selectPreset,
     resetTimeline,
     resetFilters,

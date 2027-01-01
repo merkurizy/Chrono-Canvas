@@ -395,6 +395,18 @@
   color: var(--color-gold);
 }
 
+.artwork-card__source-dot--dr {
+  color: var(--color-accent);
+}
+
+.artwork-card__source-dot--commons {
+  color: var(--color-success);
+}
+
+.artwork-card__source-dot--cma {
+  color: var(--color-warning);
+}
+
 /* Skeleton cards ---------------------------------------------------------- */
 
 .artwork-card--skeleton {

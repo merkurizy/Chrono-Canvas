@@ -57,8 +57,10 @@ function emptyCopy({ country, isAllTime, rangeLabel }) {
 const CARD_ICON = { size: 15, strokeWidth: 2.2, 'aria-hidden': true }
 
 /**
- * Gallery — open-access artworks from the Art Institute of Chicago and The
- * Met for the current region + era filter.
+ * Gallery — open-access artworks, posters and graphic design from five
+ * museums and archives (Art Institute of Chicago, The Met, Cleveland Museum
+ * of Art, Design Reviewed, Wikimedia Commons) for the current region + era
+ * filter.
  *
  * Props:
  *   country        — `{ id, name } | null` (selected region)
@@ -98,7 +100,8 @@ export default function Gallery({ country, from, to, onClearCountry, onResetTime
               The collection, in focus
             </h2>
             <p className="gallery__sub">
-              Open-access works from the Art Institute of Chicago and The Met.
+              Paintings, posters and graphic design from the Art Institute of Chicago,
+              The Met, Cleveland Museum of Art, Design Reviewed and Wikimedia Commons.
             </p>
           </div>
         </div>

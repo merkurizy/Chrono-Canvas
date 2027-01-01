@@ -11,7 +11,7 @@ import './App.css'
  * Shared filter state (selected country + timeline span) comes from
  * `useFilters`, which also mirrors it to the URL. Atlas writes the country,
  * Timeline writes the years, and the Gallery reads both to fetch open-access
- * artworks from the Art Institute of Chicago and The Met.
+ * artworks, posters and graphic design from five museums and archives.
  *
  * TODO: Customize the page shell layout in App.css (header, main column,
  *       footer) and spacing between the Atlas, Timeline and Gallery panels.
@@ -26,6 +26,7 @@ export default function App() {
     to,
     activePreset,
     setRange,
+    setYears,
     selectPreset,
     resetTimeline,
   } = useFilters()
@@ -64,6 +65,7 @@ export default function App() {
           to={to}
           activePreset={activePreset}
           onRangeChange={setRange}
+          onYearsChange={setYears}
           onSelectPreset={selectPreset}
           onReset={resetTimeline}
         />

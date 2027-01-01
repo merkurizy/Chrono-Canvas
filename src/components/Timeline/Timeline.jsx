@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Hourglass, RotateCcw } from 'lucide-react'
+import { Check, Hourglass, RotateCcw } from 'lucide-react'
 import {
   formatRange,
   formatYearFull,
@@ -7,6 +7,8 @@ import {
   POSITION_MAX,
   TIMELINE_PRESETS,
   TIMELINE_TICKS,
+  YEAR_MAX,
+  YEAR_MIN,
 } from '../../utils/timeline.js'
 import './Timeline.css'
 
@@ -33,12 +35,15 @@ function positionFromClientX(rail, clientX, grabOffset = 0) {
  *   from, to        — calendar years derived from the positions
  *   activePreset    — matching preset id, or `null` for a custom span
  *   onRangeChange   — (fromPos, toPos) => void
+ *   onYearsChange   — (fromYear, toYear) => void (typed exact years)
  *   onSelectPreset  — (presetId) => void
  *   onReset         — () => void (back to All time)
  *
  * Interaction: drag either thumb, click anywhere on the rail to move the
  * nearest thumb there, or focus a thumb and use ←/→ (Shift = bigger steps),
  * PageUp/PageDown, Home/End. Thumbs expose role="slider" + aria-valuetext.
+ * The year fields accept exact years (negative or "500 BCE" for BCE); they
+ * apply on Enter or the Apply button.
  */
 export default function Timeline({
   fromPos,
@@ -47,6 +52,7 @@ export default function Timeline({
   to,
   activePreset,
   onRangeChange,
+  onYearsChange,
   onSelectPreset,
   onReset,
 }) {
@@ -54,11 +60,60 @@ export default function Timeline({
   /* Active drag: { thumb: 'from' | 'to', grabOffset: px between pointer & thumb centre } */
   const dragRef = useRef(null)
   const [dragging, setDragging] = useState(null)
+  const [draft, setDraft] = useState(() => ({
+    from: String(from),
+    to: String(to),
+    fromSource: from,
+    toSource: to,
+  }))
+
+  /* Mirror slider / preset / URL changes into the typed fields. */
+  let fields = draft
+  if (fields.fromSource !== from || fields.toSource !== to) {
+    fields = {
+      from: String(from),
+      to: String(to),
+      fromSource: from,
+      toSource: to,
+    }
+    setDraft(fields)
+  }
+  const fromDraft = fields.from
+  const toDraft = fields.to
 
   const activePresetObj = activePreset ? getPresetById(activePreset) : null
   const rangeLabel = formatRange(from, to)
   const eraLabel = activePresetObj ? activePresetObj.label : 'Custom span'
   const isAllTime = activePreset === 'all'
+
+  /* ---------- Typed year gap ---------- */
+
+  const parseDraft = (draft) => {
+    const trimmed = String(draft ?? '').trim()
+    if (trimmed === '') return null
+    // Accept "500 BCE" / "500 BC" as a friendly alternative to -500.
+    const bce = /^(\d+)\s*(?:BCE|BC)$/i.exec(trimmed)
+    const value = bce ? -Number(bce[1]) : Number(trimmed)
+    return Number.isFinite(value) ? value : null
+  }
+
+  const commitTypedYears = (event) => {
+    event?.preventDefault()
+    let nextFrom = parseDraft(fromDraft)
+    let nextTo = parseDraft(toDraft)
+    if (nextFrom === null) nextFrom = from
+    if (nextTo === null) nextTo = to
+    nextFrom = clamp(Math.round(nextFrom), YEAR_MIN, YEAR_MAX)
+    nextTo = clamp(Math.round(nextTo), YEAR_MIN, YEAR_MAX)
+    if (nextFrom > nextTo) [nextFrom, nextTo] = [nextTo, nextFrom]
+    setDraft({
+      from: String(nextFrom),
+      to: String(nextTo),
+      fromSource: nextFrom,
+      toSource: nextTo,
+    })
+    onYearsChange?.(nextFrom, nextTo)
+  }
 
   const commitThumb = (thumb, position) => {
     if (thumb === 'from') onRangeChange(Math.min(position, toPos), toPos)
@@ -209,6 +264,56 @@ export default function Timeline({
         ))}
       </div>
 
+      {/* Exact years: type a date gap (negative years = BCE) */}
+      <form className="timeline__years" onSubmit={commitTypedYears} aria-label="Exact years">
+        <span className="timeline__years-label">Or type a year gap</span>
+        <div className="timeline__year-field">
+          <label htmlFor="timeline-from-year">From year</label>
+          <input
+            id="timeline-from-year"
+            className="timeline__year-input"
+            type="text"
+            inputMode="text"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="e.g. 1914"
+            value={fromDraft}
+            aria-describedby="timeline-years-hint"
+            onChange={(event) =>
+              setDraft((prev) => ({ ...prev, from: event.target.value }))
+            }
+          />
+        </div>
+        <span className="timeline__years-sep" aria-hidden="true">
+          to
+        </span>
+        <div className="timeline__year-field">
+          <label htmlFor="timeline-to-year">To year</label>
+          <input
+            id="timeline-to-year"
+            className="timeline__year-input"
+            type="text"
+            inputMode="text"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="e.g. 1918"
+            value={toDraft}
+            aria-describedby="timeline-years-hint"
+            onChange={(event) =>
+              setDraft((prev) => ({ ...prev, to: event.target.value }))
+            }
+          />
+        </div>
+        <button type="submit" className="timeline__years-apply">
+          <Check size={13} strokeWidth={2.4} aria-hidden="true" />
+          Apply
+        </button>
+        <p className="timeline__years-hint" id="timeline-years-hint">
+          Type any years from {formatYearFull(YEAR_MIN)} to {YEAR_MAX}. For BCE
+          years use a minus sign or &ldquo;BCE&rdquo; (e.g. -500 or 500 BCE).
+        </p>
+      </form>
+
       {/* TODO: Customize the rail, fill, ticks and thumbs in Timeline.css */}
       <div className="timeline__slider">
         <div
@@ -285,7 +390,7 @@ export default function Timeline({
       <div className="timeline__foot">
         <p className="timeline__hint" id="timeline-hint">
           Drag the handles, click the track, or use &larr; &rarr; on a focused handle
-          (Shift for bigger steps).
+          (Shift for bigger steps). Typed years apply exactly on Enter or Apply.
         </p>
         {!isAllTime && (
           <button type="button" className="timeline__reset" onClick={onReset}>
