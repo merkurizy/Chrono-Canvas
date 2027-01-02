@@ -1,8 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
   ArrowUpDown,
   CalendarRange,
-  Frame,
   GalleryVerticalEnd,
   Globe2,
   LayoutGrid,
@@ -18,6 +17,7 @@ import useArtworks from '../../hooks/useArtworks.js'
 import { SOURCE_ORDER, SOURCE_SHORT_LABELS } from '../../services/museums.js'
 import { formatRange, YEAR_MAX, YEAR_MIN } from '../../utils/timeline.js'
 import ArtworkCard from './ArtworkCard.jsx'
+import DetailModal from '../DetailModal/DetailModal.jsx'
 import './Gallery.css'
 
 const SKELETON_COUNT = 12
@@ -61,8 +61,8 @@ function formatCount(value) {
 }
 
 function summarize({ status, shown, total }) {
-  if (status === 'loading') return 'Searching open-access collections…'
-  if (status === 'error') return 'Live search unavailable'
+  if (status === 'loading') return 'Scanning open-access collections…'
+  if (status === 'error') return 'Live feed unavailable'
   if (status === 'empty') return 'No works found'
   const count = Math.max(total, shown)
   return `Showing ${formatCount(shown)} of ${formatCount(count)} ${count === 1 ? 'work' : 'works'}`
@@ -94,18 +94,18 @@ function emptyCopy({ country, isAllTime, rangeLabel, query }) {
     }
   }
   return {
-    title: 'The galleries are quiet',
+    title: 'The archive is quiet',
     body: 'No open-access works turned up right now. Try again in a moment.',
   }
 }
 
-const CARD_ICON = { size: 15, strokeWidth: 2.2, 'aria-hidden': true }
+const CARD_ICON = { size: 15, strokeWidth: 2.1, 'aria-hidden': true }
 
 /**
  * Gallery — open-access artworks, posters and graphic design from five
  * museums and archives (Art Institute of Chicago, The Met, Cleveland Museum
  * of Art, Design Reviewed, Wikimedia Commons) for the current region + era
- * filter.
+ * filter. Each work opens in a detail modal with a canvas color palette.
  *
  * Props:
  *   country        — `{ id, name } | null` (selected region)
@@ -128,6 +128,7 @@ export default function Gallery({
   onResetTimeline,
 }) {
   const [viewMode, setViewMode] = useState(readStoredViewMode)
+  const [selectedKey, setSelectedKey] = useState(null)
   const {
     status,
     artworks,
@@ -145,6 +146,28 @@ export default function Gallery({
   const trimmedQuery = query.trim()
   const allSourcesActive = sources.length === SOURCE_ORDER.length
 
+  const selectedIndex = selectedKey
+    ? sortedArtworks.findIndex((artwork) => artwork.key === selectedKey)
+    : -1
+  const selectedArtwork = selectedIndex >= 0 ? sortedArtworks[selectedIndex] : null
+
+  /* Close the modal if the open work disappears from the current results.
+     Adjusting during render (instead of in an effect) keeps a stale key from
+     showing an empty modal for a frame when filters or pages change. */
+  const [selectionGuard, setSelectionGuard] = useState({
+    selectedKey: null,
+    artworks: null,
+  })
+  if (
+    selectedKey &&
+    (selectionGuard.selectedKey !== selectedKey || selectionGuard.artworks !== artworks)
+  ) {
+    setSelectionGuard({ selectedKey, artworks })
+    if (!artworks.some((artwork) => artwork.key === selectedKey)) {
+      setSelectedKey(null)
+    }
+  }
+
   const chooseViewMode = (mode) => {
     setViewMode(mode)
     try {
@@ -153,6 +176,9 @@ export default function Gallery({
       /* ignore storage errors */
     }
   }
+
+  const handleOpen = useCallback((artwork) => setSelectedKey(artwork.key), [])
+  const handleClose = useCallback(() => setSelectedKey(null), [])
 
   const rangeLabel = formatRange(from, to)
   const isAllTime = from <= YEAR_MIN && to >= YEAR_MAX
@@ -164,18 +190,14 @@ export default function Gallery({
     <section className="gallery" aria-labelledby="gallery-title" aria-busy={status === 'loading'}>
       <header className="gallery__head">
         <div className="gallery__heading">
-          <span className="gallery__icon" aria-hidden="true">
-            <Frame size={15} strokeWidth={2.2} />
-          </span>
-          <div>
-            <h2 className="gallery__title" id="gallery-title">
-              The collection, in focus
-            </h2>
-            <p className="gallery__sub">
-              Paintings, posters and graphic design from the Art Institute of Chicago,
-              The Met, Cleveland Museum of Art, Design Reviewed and Wikimedia Commons.
-            </p>
-          </div>
+          <span className="eyebrow">03 / The Collection</span>
+          <h2 className="gallery__title" id="gallery-title">
+            The collection, <em>in focus.</em>
+          </h2>
+          <p className="gallery__sub">
+            Paintings, posters and graphic design from five open-access collections,
+            sorted by the place and era you choose.
+          </p>
         </div>
 
         <p className="gallery__summary" aria-live="polite">
@@ -252,10 +274,12 @@ export default function Gallery({
       <div className="gallery__filters" aria-label="Active filters">
         <span className="gallery__chip">
           <Globe2 {...CARD_ICON} />
+          <span className="gallery__chip-key">Place</span>
           {country ? country.name : 'Worldwide'}
         </span>
         <span className="gallery__chip">
           <CalendarRange {...CARD_ICON} />
+          <span className="gallery__chip-key">Years</span>
           {rangeLabel}
         </span>
 
@@ -301,7 +325,7 @@ export default function Gallery({
       {status === 'loading' && (
         <>
           <p className="visually-hidden" role="status">
-            Searching open-access collections…
+            Scanning open-access collections…
           </p>
           <ul className="gallery__grid" aria-hidden="true">
             {SKELETONS.map((index) => (
@@ -326,7 +350,7 @@ export default function Gallery({
           <span className="gallery__state-icon gallery__state-icon--error" aria-hidden="true">
             <TriangleAlert size={24} strokeWidth={1.8} />
           </span>
-          <h3 className="gallery__state-title">The museum shelves are out of reach</h3>
+          <h3 className="gallery__state-title">A page failed to print</h3>
           <p className="gallery__state-text">
             {error} Check your connection and try again.
           </p>
@@ -391,9 +415,14 @@ export default function Gallery({
 
       {status === 'success' && (
         <ul className={`gallery__grid${viewMode === 'gallery' ? ' gallery__grid--gallery' : ''}`}>
-          {sortedArtworks.map((artwork) => (
+          {sortedArtworks.map((artwork, index) => (
             <li key={artwork.key} className="gallery__item">
-              <ArtworkCard artwork={artwork} viewMode={viewMode} />
+              <ArtworkCard
+                artwork={artwork}
+                index={index}
+                viewMode={viewMode}
+                onOpen={handleOpen}
+              />
             </li>
           ))}
         </ul>
@@ -425,6 +454,25 @@ export default function Gallery({
             {isLoadingMore ? 'Loading more works…' : 'Load more works'}
           </button>
         </div>
+      )}
+
+      {selectedArtwork && (
+        <DetailModal
+          artwork={selectedArtwork}
+          index={selectedIndex}
+          total={sortedArtworks.length}
+          onClose={handleClose}
+          onPrevious={
+            selectedIndex > 0
+              ? () => setSelectedKey(sortedArtworks[selectedIndex - 1].key)
+              : undefined
+          }
+          onNext={
+            selectedIndex < sortedArtworks.length - 1
+              ? () => setSelectedKey(sortedArtworks[selectedIndex + 1].key)
+              : undefined
+          }
+        />
       )}
     </section>
   )

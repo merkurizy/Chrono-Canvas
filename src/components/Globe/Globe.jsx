@@ -75,7 +75,7 @@ function createStars() {
     const geometry = new BufferGeometry()
     geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
     const material = new PointsMaterial({
-      color: 0xf4f1ea,
+      color: 0xfaf4e6,
       size: layer.size,
       sizeAttenuation: true,
       transparent: true,
@@ -96,9 +96,10 @@ function createStars() {
  *   onUnavailable    — called when a WebGL context cannot be created so the
  *                      parent can fall back to the flat SVG map
  *
- * TODO: Customize the globe's look in Globe.css and the `--globe-*` /
- *       `--glass-*` tokens in src/styles/theme.css. Texture paint colors live
- *       in the PAINT table of globeTexture.js.
+ * TODO: Customize the globe's look in Globe.css and the viewer / ink tokens
+ *       in src/styles/theme.css. Texture paint colors live in the PAINT table
+ *       of globeTexture.js; the WebGL lights, stars and glow below are the
+ *       deliberate literal exceptions kept in sync with the paper palette.
  */
 const countFormat = new Intl.NumberFormat('en-US')
 
@@ -177,11 +178,12 @@ export default function Globe({ selectedCountry, onSelectCountry, onUnavailable,
     const scene = new Scene()
     const camera = new PerspectiveCamera(36, 1, 0.1, 140)
 
-    /* Lighting: warm ambient base + key light for day-side shading + cool rim. */
-    const ambient = new AmbientLight(0xfff1dc, 1.35)
-    const keyLight = new DirectionalLight(0xfff3e0, 2.4)
+    /* Lighting: warm paper ambient + cream key light + sunflower rim light,
+       so the printed continents read as daylight stock on the blue plate. */
+    const ambient = new AmbientLight(0xfff1dc, 1.25)
+    const keyLight = new DirectionalLight(0xfff3e0, 2.3)
     keyLight.position.set(-2.4, 2.2, 3.2)
-    const rimLight = new DirectionalLight(0x6fd3dc, 0.9)
+    const rimLight = new DirectionalLight(0xffc933, 0.85)
     rimLight.position.set(3, -1.5, -2.5)
     scene.add(ambient, keyLight, rimLight)
 
@@ -227,7 +229,7 @@ export default function Globe({ selectedCountry, onSelectCountry, onUnavailable,
     /* Atmosphere: fresnel glow rendered on the inside of a slightly larger sphere. */
     const glowGeometry = new SphereGeometry(1.17, 64, 48)
     const glowMaterial = new ShaderMaterial({
-      uniforms: { glowColor: { value: new Color('#5cc8d6') } },
+      uniforms: { glowColor: { value: new Color('#ffd45c') } },
       vertexShader: `
         varying vec3 vNormal;
         void main() {

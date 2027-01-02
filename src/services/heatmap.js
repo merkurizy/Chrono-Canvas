@@ -329,26 +329,28 @@ export async function fetchHeatmapCounts({ source = 'all', signal, onUpdate } = 
 }
 
 /* --------------------------------------------------------------------------
-   Logarithmic color ramp tuned for the "Night Atlas" theme
+   Logarithmic color ramp tuned for the "PRESS PROOF" theme.
+   Straw paper → sunflower → vermilion → warm-black ink. Literal RGB stops
+   (canvas / SVG paint needs literals); keep in sync with the spot inks in
+   src/styles/theme.css.
    -------------------------------------------------------------------------- */
 
 const RAMP_STOPS = [
-  [0.0, [48, 63, 68]],    // quiet muted petrol (1 work)
-  [0.22, [120, 92, 42]],  // warm bronze
-  [0.48, [219, 162, 58]], // amber gold
-  [0.74, [255, 209, 102]], // atlas gold
-  [0.9, [238, 107, 74]],  // warm vermilion
-  [1.0, [230, 57, 70]],   // brand crimson
+  [0.0, [238, 238, 234]],  // pale plaster (1 work)
+  [0.28, [201, 198, 191]], // warm stone
+  [0.56, [120, 117, 112]], // slate graphite
+  [0.82, [40, 38, 36]],    // deep charcoal
+  [1.0, [214, 31, 38]],    // leica / criterion crimson
 ]
 
-export const HEATMAP_EMPTY_COLOR = '#1d2d33'
+export const HEATMAP_EMPTY_COLOR = '#f4f4f2'
 
 function lerp(a, b, t) {
   return Math.round(a + (b - a) * t)
 }
 
 /**
- * Convert a country's artwork count into a Night Atlas heatmap fill color.
+ * Convert a country's artwork count into a Press Proof heatmap fill color.
  * Uses log scaling so massive collections don't wash out mid-size countries.
  */
 export function getHeatmapColor(count, maxCount) {

@@ -1,22 +1,30 @@
-import { Sparkles } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Atlas from './components/Atlas/Atlas.jsx'
 import Gallery from './components/Gallery/Gallery.jsx'
+import ScrollProgress from './components/Motion/ScrollProgress.jsx'
 import Timeline from './components/Timeline/Timeline.jsx'
 import useFilters from './hooks/useFilters.js'
+import useSmoothScroll from './hooks/useSmoothScroll.js'
 import './App.css'
 
+gsap.registerPlugin(ScrollTrigger)
+
 /**
- * ChronoCanvas — application shell.
+ * ChronoCanvas — Gallery Monochrome shell.
  *
- * Shared filter state (selected country + timeline span) comes from
- * `useFilters`, which also mirrors it to the URL. Atlas writes the country,
- * Timeline writes the years, and the Gallery reads both to fetch open-access
- * artworks, posters and graphic design from five museums and archives.
- *
- * TODO: Customize the page shell layout in App.css (header, main column,
- *       footer) and spacing between the Atlas, Timeline and Gallery panels.
+ * Shared filter state (country, era span, keyword search, sources, sort)
+ * lives in `useFilters` and syncs to the URL. Atlas sets the country,
+ * Timeline sets the years, and Gallery fetches open-access works across
+ * five museum and archive APIs.
  */
 export default function App() {
+  useSmoothScroll()
+
+  const appRef = useRef(null)
+  const [activeSection, setActiveSection] = useState('atlas')
+
   const {
     selectedCountry,
     selectCountry,
@@ -38,8 +46,78 @@ export default function App() {
     resetTimeline,
   } = useFilters()
 
+  useEffect(() => {
+    const root = appRef.current
+    if (!root) return undefined
+
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return undefined
+
+    const ctx = gsap.context(() => {
+      /* Opening entrance choreography */
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'transform,opacity' } })
+      tl.from('.app-header', { y: -16, opacity: 0, duration: 0.55 })
+        .from('.atlas__title', { y: 28, opacity: 0, duration: 0.72 }, '-=0.3')
+        .from('.atlas__lede', { y: 18, opacity: 0, duration: 0.6 }, '-=0.45')
+        .from('.atlas__stage', { y: 26, opacity: 0, scale: 0.985, duration: 0.75 }, '-=0.4')
+        .from('.atlas__rail', { y: 26, opacity: 0, duration: 0.65 }, '-=0.58')
+
+      /* Subtle scroll-linked parallax inside the Atlas viewer */
+      const viewer = root.querySelector('.atlas__viewer')
+      if (viewer) {
+        gsap.to(viewer, {
+          yPercent: 6,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.atlas__stage',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.4,
+          },
+        })
+      }
+
+      /* Scroll-triggered reveals for Timeline & Gallery spreads */
+      gsap.utils.toArray('.timeline, .gallery').forEach((section) => {
+        gsap.from(section, {
+          y: 34,
+          opacity: 0,
+          duration: 0.75,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 86%',
+            once: true,
+          },
+        })
+      })
+
+      /* Active navigation indicator synced with scroll position */
+      const sections = [
+        { id: 'atlas', el: root.querySelector('#top') },
+        { id: 'timeline', el: root.querySelector('#timeline-title') },
+        { id: 'collection', el: root.querySelector('#gallery-title') },
+      ]
+      sections.forEach(({ id, el }) => {
+        if (!el) return
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 42%',
+          end: 'bottom 42%',
+          onEnter: () => setActiveSection(id),
+          onEnterBack: () => setActiveSection(id),
+        })
+      })
+    }, root)
+
+    return () => ctx.revert()
+  }, [])
+
   return (
-    <div className="app">
+    <div className="app" ref={appRef}>
+      <ScrollProgress />
+
       <a className="skip-link" href="#gallery-title">
         Skip to collection
       </a>
@@ -47,28 +125,38 @@ export default function App() {
       <header className="app-header">
         <div className="app-header__inner">
           <a className="app-brand" href="#top" aria-label="ChronoCanvas — back to top">
-            <span className="app-brand__mark" aria-hidden="true">
-              <Sparkles size={15} strokeWidth={2.1} />
-            </span>
-            <span className="app-brand__text">
-              <span className="app-brand__name" translate="no">ChronoCanvas</span>
-              <span className="app-brand__tagline">Historical world art atlas</span>
+            <span className="app-brand__dot" aria-hidden="true" />
+            <span className="app-brand__name" translate="no">
+              ChronoCanvas
             </span>
           </a>
 
           <nav className="app-nav" aria-label="Page sections">
-            <a className="app-nav__link" href="#top">Atlas</a>
-            <a className="app-nav__link" href="#timeline-title">Timeline</a>
-            <a className="app-nav__link" href="#gallery-title">Collection</a>
+            <a
+              className={`app-nav__link${activeSection === 'atlas' ? ' app-nav__link--active' : ''}`}
+              href="#top"
+            >
+              Atlas
+            </a>
+            <a
+              className={`app-nav__link${activeSection === 'timeline' ? ' app-nav__link--active' : ''}`}
+              href="#timeline-title"
+            >
+              Timeline
+            </a>
+            <a
+              className={`app-nav__link${activeSection === 'collection' ? ' app-nav__link--active' : ''}`}
+              href="#gallery-title"
+            >
+              Collection
+            </a>
           </nav>
         </div>
       </header>
 
       <main className="app-main" id="top">
-        {/* Hero instrument: globe / map + region readout */}
         <Atlas selectedCountry={selectedCountry} onSelectCountry={selectCountry} />
 
-        {/* Era presets + dual-handle timeline slider */}
         <Timeline
           fromPos={fromPos}
           toPos={toPos}
@@ -81,7 +169,6 @@ export default function App() {
           onReset={resetTimeline}
         />
 
-        {/* Open-access artworks for the live region + era filter */}
         <Gallery
           country={selectedCountry}
           from={from}
@@ -99,10 +186,15 @@ export default function App() {
       </main>
 
       <footer className="app-footer">
-        <p>ChronoCanvas · an interactive historical art explorer</p>
-        <p className="app-footer__note">
-          Works with a mouse, a trackpad, or just your keyboard.
-        </p>
+        <div className="app-footer__inner">
+          <p className="app-footer__brand" translate="no">
+            ChronoCanvas
+          </p>
+          <p className="app-footer__meta">
+            Open-access works from the Art Institute of Chicago, The Met, Cleveland Museum
+            of Art, Design Reviewed, and Wikimedia Commons.
+          </p>
+        </div>
       </footer>
     </div>
   )

@@ -1,11 +1,9 @@
 /* ==========================================================================
-   Map — flat SVG world map viewer (alternative to the 3D globe).
-   Every value below comes from src/styles/theme.css; override tokens there or
-   replace the rules in this file to customize the map's look.
-   TODO: Customize world map styling (colors, hover/active states, transitions, layout).
+   Map — flat SVG world map viewer  ("PRESS PROOF").
+   Ultramarine press plate, cream continents, vermilion hover, sunflower
+   selection and a hard ink shadow. Values come from src/styles/theme.css.
    ========================================================================== */
 
-/* TODO: Customize flat map placement inside the viewer (padding, alignment) */
 .map {
   position: absolute;
   inset: 0;
@@ -13,18 +11,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(54px, 7vh, 72px) clamp(4px, 1.2vw, 18px) clamp(64px, 8vh, 84px);
+  padding: clamp(58px, 7.5vh, 84px) clamp(10px, 1.8vw, 26px) clamp(34px, 4.5vh, 52px);
 }
 
-/* TODO: Customize map canvas (max-width, glow, border, radius) */
 .map__canvas {
   position: relative;
-  width: 100%;
-  max-width: 1120px;
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  max-width: 1120px;
+  height: 100%;
 }
 
 .map__svg {
@@ -35,72 +32,63 @@
   overflow: visible;
   touch-action: manipulation;
   user-select: none;
-  filter: drop-shadow(0 24px 50px rgba(0, 0, 0, 0.45));
 }
 
-/* Ocean / backdrop behind all countries */
+/* Ocean plate behind all countries — a hard-shadowed ink disc. */
 .map__sphere {
   fill: var(--map-bg);
-  stroke: rgba(92, 200, 214, 0.28);
-  stroke-width: 0.75px;
+  stroke: var(--map-sphere-stroke);
+  stroke-width: 1.2px;
   cursor: default;
+  filter: drop-shadow(7px 7px 0 var(--ink));
 }
 
 .map__graticule {
   fill: none;
   stroke: var(--map-graticule);
-  stroke-width: 0.5px;
+  stroke-width: 0.65px;
   pointer-events: none;
 }
 
-.map__countries {
-  /* no layout effect — purely an organizational group */
-}
-
-/* TODO: Customize country base state (fill, stroke, stroke-width, transition) */
 .country {
-  fill: var(--map-country-fill);
+  fill: var(--map-country);
   stroke: var(--map-country-stroke);
-  stroke-width: var(--map-country-stroke-width);
+  stroke-width: var(--map-country-stroke-w);
   stroke-linejoin: round;
   cursor: pointer;
   outline: none;
   transition:
-    fill var(--transition-fast),
-    stroke var(--transition-fast);
+    fill var(--dur-fast) var(--ease),
+    stroke var(--dur-fast) var(--ease),
+    stroke-width var(--dur-fast) var(--ease);
 }
 
-/* Hover state hook — applied by Map.jsx while the pointer / keyboard focus is on a country.
-   TODO: Customize country hover state (fill, stroke, cursor, filter, transition). */
 .country.country-hover {
-  fill: var(--map-country-hover-fill);
+  fill: var(--map-hover);
+  stroke: var(--map-hover-stroke);
+  stroke-width: var(--map-hover-stroke-w);
 }
 
-/* Active state hook — applied by Map.jsx to the selected country.
-   Declared after .country-hover so the active fill wins while hovered.
-   TODO: Customize country active state (fill, stroke, shadow, animation). */
+/* Active fill wins while hovered because it is declared after hover. */
 .country.country-active {
-  fill: var(--map-country-active-fill);
+  fill: var(--map-active);
 }
 
-/* Keyboard focus ring drawn as an SVG stroke (outlines don't follow country shapes). */
 .country:focus-visible {
-  stroke: var(--color-focus-ring);
-  stroke-width: var(--map-country-focus-stroke-width, 2px);
+  stroke: var(--map-focus-stroke);
+  stroke-width: var(--map-focus-stroke-w);
 }
 
-/* Decorative outline of the selected country, painted on top of all other paths.
-   TODO: Customize active outline (stroke color/width, glow, dash). */
 .map__active-outline {
   fill: none;
-  stroke: var(--map-country-active-stroke);
-  stroke-width: var(--map-country-active-stroke-width);
+  stroke: var(--map-active-stroke);
+  stroke-width: var(--map-active-stroke-w);
   stroke-linejoin: round;
   pointer-events: none;
-  filter: drop-shadow(0 0 10px rgba(240, 57, 74, 0.55));
+  filter: drop-shadow(0 0 6px var(--map-active-glow));
 }
 
-/* TODO: Customize map tooltip (background, text, padding, radius, shadow, font) */
+/* Paper sticker tooltip */
 .map__tooltip {
   position: absolute;
   z-index: var(--z-map-tooltip);
@@ -108,42 +96,54 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
-  max-width: 220px;
-  padding: var(--map-tooltip-padding);
-  border-radius: var(--map-tooltip-radius);
-  background-color: var(--map-tooltip-bg);
-  color: var(--map-tooltip-text);
-  font-size: var(--font-size-xs);
-  line-height: 1.25;
+  gap: 2px;
+  max-width: 260px;
+  padding: var(--tooltip-padding);
+  border: 2px solid var(--tooltip-border);
+  border-radius: var(--r-sm);
+  background-color: var(--tooltip-bg);
+  color: var(--tooltip-ink);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--tooltip-shadow);
 }
 
 .map__tooltip-name {
-  font-weight: var(--font-weight-semibold);
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
 .map__tooltip-count {
-  font-weight: var(--font-weight-medium);
-  color: #c92a37;
+  font-weight: 700;
+  color: var(--tooltip-accent);
   font-variant-numeric: tabular-nums;
 }
 
 .map__tooltip-hint {
-  opacity: 0.62;
+  color: var(--tooltip-mute);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-/* TODO: Customize responsive map behavior */
 @media (max-width: 640px) {
   .map {
-    padding: 48px 6px 60px;
+    padding: 58px 10px 32px;
   }
 
   .map__tooltip-hint {
     display: none;
+  }
+
+  .map__sphere {
+    filter: drop-shadow(4px 4px 0 var(--ink));
   }
 }
 

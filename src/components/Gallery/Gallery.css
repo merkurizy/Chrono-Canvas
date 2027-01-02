@@ -1,101 +1,69 @@
 /* ==========================================================================
-   Gallery — open-access artwork results + loading / empty / error states.
-   Colors and spacing come from src/styles/theme.css (`--card-*`,
-   `--skeleton-*`, `--gallery-*`, `--color-*`, `--space-*`).
-   TODO: Customize gallery chrome, cards, and state panels as noted below.
+   Gallery — Gallery Monochrome (MoMA × Leica wall)
+   Frameless exhibition plates on pure white; artwork carries all the color.
    ========================================================================== */
 
 .gallery {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-lg) clamp(18px, 2vw, 28px) clamp(22px, 2.4vw, 30px);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-xl);
-  background-color: var(--color-surface);
-  transition: border-color var(--transition-base);
+  gap: 28px;
 }
-
-.gallery__title {
-  scroll-margin-top: calc(var(--header-height) + 28px);
-}
-
-.gallery:hover {
-  border-color: var(--color-border);
-}
-
-/* --------------------------------------------------------------------------
-   Header: title, live result summary, active filter chips
-   -------------------------------------------------------------------------- */
 
 .gallery__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-md);
+  gap: 16px 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
 }
 
 .gallery__heading {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  flex-direction: column;
+  gap: 6px;
 }
 
-/* TODO: Customize the heading icon tile */
-.gallery__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  margin-top: 2px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background-color: rgba(244, 241, 234, 0.04);
-  color: var(--color-gold);
+.gallery .eyebrow {
+  display: none;
 }
 
 .gallery__title {
-  font-family: var(--font-family-display);
-  font-variation-settings: var(--font-variation-display);
-  font-size: clamp(1.3rem, 1.6vw, 1.55rem);
-  font-weight: 520;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  scroll-margin-top: 84px;
 }
 
 .gallery__sub {
-  margin-top: 3px;
-  max-width: 52ch;
-  color: var(--color-text-faint);
-  font-size: var(--font-size-sm);
+  max-width: 58ch;
+  font-size: 0.92rem;
+  color: var(--ink-mute);
 }
 
-/* TODO: Customize the result-count pill */
 .gallery__summary {
-  max-width: 100%;
-  padding: 5px 12px;
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-bg-subtle);
-  color: var(--card-meta);
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  line-height: 1.45;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-mute);
   font-variant-numeric: tabular-nums;
 }
 
+/* Toolbar: Search + Sort + Grid/Gallery toggle */
 .gallery__toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
 }
 
 .gallery__search {
   position: relative;
-  flex: 1 1 260px;
+  flex: 1 1 280px;
   max-width: 440px;
   display: flex;
   align-items: center;
@@ -103,41 +71,37 @@
 
 .gallery__search-icon {
   position: absolute;
-  left: 13px;
-  color: var(--color-text-faint);
+  left: 12px;
+  color: var(--ink-faint);
   pointer-events: none;
 }
 
 .gallery__search-input {
   width: 100%;
-  padding: 9px 36px 9px 38px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-bg-subtle);
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-  line-height: 1.3;
-  transition:
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
+  height: 40px;
+  padding: 0 36px 0 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background-color: #ffffff;
+  color: var(--ink);
+  font-size: 0.875rem;
+  transition: border-color var(--dur-fast) var(--ease);
 }
 
 .gallery__search-input::placeholder {
-  color: var(--color-text-faint);
+  color: var(--ink-faint);
 }
 
 .gallery__search-input:hover {
-  border-color: var(--color-border-strong);
+  border-color: var(--ink-mute);
 }
 
 .gallery__search-input:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
-  border-color: var(--color-gold);
-  background-color: var(--color-surface-raised);
+  border-color: var(--ink);
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
 }
 
-/* Hide default WebKit search cancel button so our custom button is clean */
 .gallery__search-input::-webkit-search-cancel-button {
   display: none;
 }
@@ -152,48 +116,38 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--color-text-muted);
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
+  color: var(--ink-mute);
 }
 
 .gallery__search-clear:hover {
-  background-color: rgba(244, 241, 234, 0.1);
-  color: var(--color-text);
+  background-color: var(--paper-deep);
+  color: var(--ink);
 }
 
 .gallery__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .gallery__sort {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 0 12px 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-bg-subtle);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  transition: border-color var(--transition-fast);
-}
-
-.gallery__sort:hover,
-.gallery__sort:focus-within {
-  border-color: var(--color-border-strong);
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background-color: #ffffff;
+  color: var(--ink-mute);
 }
 
 .gallery__sort-select {
-  padding: 8px 4px 8px 0;
   border: 0;
   background: transparent;
-  color: var(--color-text);
-  font-size: var(--font-size-xs);
+  color: var(--ink);
+  font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -202,47 +156,38 @@
   outline: none;
 }
 
-.gallery__sort-select option {
-  background-color: var(--color-surface);
-  color: var(--color-text);
-}
-
 .gallery__view-switch {
   display: inline-flex;
-  gap: 2px;
   padding: 3px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background-color: var(--paper-deep);
 }
 
 .gallery__view-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  height: 32px;
+  padding: 0 12px;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--r-xs);
   background: transparent;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  color: var(--ink-mute);
+  font-size: 0.8rem;
   font-weight: 500;
-  line-height: 1.2;
   transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.gallery__view-btn:hover:not([aria-pressed='true']) {
-  background-color: rgba(244, 241, 234, 0.08);
-  color: var(--color-text);
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
 .gallery__view-btn[aria-pressed='true'] {
-  background-color: var(--color-text);
-  color: var(--color-text-inverse);
+  background-color: #ffffff;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
 }
 
+/* Filters strip */
 .gallery__filters {
   display: flex;
   flex-wrap: wrap;
@@ -250,11 +195,24 @@
   gap: 8px;
 }
 
+.gallery__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  background-color: var(--paper-deep);
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
 .gallery__filters-divider {
   width: 1px;
   height: 18px;
-  background-color: var(--color-border);
-  margin: 0 2px;
+  background-color: var(--line);
+  margin: 0 4px;
 }
 
 .gallery__source-filters {
@@ -267,146 +225,56 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background-color: rgba(244, 241, 234, 0.03);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background-color: #ffffff;
+  color: var(--ink-mute);
+  font-size: 0.78rem;
   font-weight: 500;
-  line-height: 1.25;
   transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
 .gallery__source-pill:hover:not([aria-pressed='true']) {
-  border-color: var(--color-border-strong);
-  background-color: rgba(244, 241, 234, 0.08);
-  color: var(--color-text);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 .gallery__source-pill[aria-pressed='true'] {
-  border-color: var(--color-gold);
-  background-color: rgba(255, 209, 102, 0.14);
-  color: var(--color-text);
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: #ffffff;
 }
 
-.gallery__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  max-width: 100%;
-  padding: 6px 11px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background-color: rgba(244, 241, 234, 0.04);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  line-height: 1.25;
-}
-
-.gallery__chip svg {
-  flex: none;
-  color: var(--color-gold);
-}
-
-/* Partial source failure notice (one museum API unreachable). */
+/* Notice banner */
 .gallery__notice {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  padding: 10px 13px;
-  border: 1px solid color-mix(in srgb, var(--color-warning) 32%, transparent);
-  border-radius: var(--radius-md);
-  background-color: color-mix(in srgb, var(--color-warning) 10%, transparent);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: 1.45;
+  gap: 10px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--red);
+  background-color: var(--paper-deep);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
 }
 
-.gallery__notice svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--color-warning);
-}
-
-/* --------------------------------------------------------------------------
-   Grid + cards
-   -------------------------------------------------------------------------- */
-
+/* Grid & Gallery Modes */
 .gallery__grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(min(100%, var(--gallery-min-card-width)), 1fr)
-  );
-  gap: var(--gallery-gap);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr));
+  gap: var(--card-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Gallery / exhibition mode: spacious 2-column framed plates */
 .gallery__grid--gallery {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
-  gap: var(--space-xl);
-}
-
-.artwork-card--gallery .artwork-card__link {
-  flex-direction: row;
-  min-height: 280px;
-}
-
-.artwork-card--gallery .artwork-card__media {
-  flex: 0 0 46%;
-  aspect-ratio: auto;
-  min-height: 280px;
-}
-
-.artwork-card--gallery .artwork-card__body {
-  padding: 20px 22px 18px;
-  gap: 6px;
-}
-
-.artwork-card--gallery .artwork-card__title {
-  font-size: 1.3rem;
-  line-height: 1.18;
-  -webkit-line-clamp: 3;
-}
-
-.artwork-card--gallery .artwork-card__artist {
-  font-size: 0.94rem;
-  white-space: normal;
-}
-
-.artwork-card__medium {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  line-height: 1.4;
-  opacity: 0.88;
-}
-
-.artwork-card__desc {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  overflow: hidden;
-  margin-top: 4px;
-  color: var(--color-text-faint);
-  font-size: var(--font-size-xs);
-  line-height: 1.5;
-}
-
-.artwork-card__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--color-gold);
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  white-space: nowrap;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-banner-min)), 1fr));
+  gap: 40px;
 }
 
 .gallery__item {
@@ -414,93 +282,48 @@
   min-width: 0;
 }
 
-/* TODO: Customize artwork cards (surface, border, radius, hover lift) */
+/* Frameless museum artwork plate */
 .artwork-card {
   position: relative;
   display: flex;
-  flex: 1;
-  min-width: 0;
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  background-color: var(--card-bg);
-  overflow: hidden;
-  transition:
-    border-color var(--transition-base),
-    transform var(--transition-base),
-    box-shadow var(--transition-base);
-}
-
-.artwork-card:hover {
-  border-color: var(--card-hover-border);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-}
-
-.artwork-card__link {
-  display: flex;
   flex-direction: column;
   width: 100%;
-  border-radius: inherit;
-  color: inherit;
-  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  transition: opacity var(--dur-fast) var(--ease);
 }
 
-.artwork-card__link:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: -2px;
-}
-
-/* Image frame: uniform 4:5 mat, artwork is contained (never cropped). */
 .artwork-card__media {
   position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 5;
   width: 100%;
-  background-color: var(--card-image-bg);
+  background-color: var(--card-media-fallback);
+  border-radius: var(--r-sm);
   overflow: hidden;
   isolation: isolate;
 }
 
-/* Soft vignette over the blurred colour wash, beneath the artwork itself. */
-.artwork-card__media::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, transparent 52%, rgba(8, 7, 6, 0.34));
-  pointer-events: none;
-}
-
 .artwork-card__lqip {
   position: absolute;
-  inset: -18%;
+  inset: -16%;
   z-index: 0;
   background-position: center;
   background-size: cover;
-  filter: blur(22px) saturate(1.35);
-  opacity: 0.5;
-  transform: scale(1.08);
-  transition: opacity var(--transition-slow);
-}
-
-.artwork-card:hover .artwork-card__lqip {
-  opacity: 0.64;
+  filter: blur(22px) saturate(1.1);
+  opacity: 0.22;
 }
 
 .artwork-card__shimmer {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(
-    110deg,
-    transparent 25%,
-    var(--skeleton-shine) 50%,
-    transparent 75%
-  );
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.7) 50%, transparent 80%);
   transform: translateX(-100%);
-  animation: gallery-shimmer 1.9s ease-in-out infinite;
-  pointer-events: none;
+  animation: gallery-shimmer 1.6s ease-in-out infinite;
 }
 
 .artwork-card__image {
@@ -508,18 +331,16 @@
   z-index: 2;
   width: 100%;
   height: 100%;
-  padding: clamp(8px, 1.1vw, 14px);
+  padding: 18px;
   object-fit: contain;
   opacity: 0;
-  transform: scale(0.985);
   transition:
-    opacity var(--transition-slow),
-    transform var(--transition-slow);
+    opacity var(--dur-slow) var(--ease),
+    transform var(--dur-slow) var(--ease);
 }
 
 .artwork-card__image--loaded {
   opacity: 1;
-  transform: none;
 }
 
 .artwork-card:hover .artwork-card__image--loaded {
@@ -527,7 +348,7 @@
 }
 
 .artwork-card__image--preview {
-  filter: blur(1.5px) saturate(1.05);
+  filter: blur(1.2px);
 }
 
 .artwork-card__preview-badge {
@@ -537,15 +358,12 @@
   z-index: 3;
   transform: translateX(-50%);
   padding: 4px 10px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg);
-  color: var(--color-text-muted);
-  font-size: 0.65rem;
+  border-radius: var(--r-pill);
+  background-color: rgba(17, 17, 17, 0.78);
+  color: #ffffff;
+  font-size: 0.68rem;
   font-weight: 500;
   white-space: nowrap;
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
 }
 
 .artwork-card__placeholder {
@@ -555,83 +373,97 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  max-width: 18ch;
-  padding: var(--space-md);
-  color: var(--card-meta);
-  font-size: var(--font-size-xs);
-  line-height: 1.35;
-  text-align: center;
+  color: var(--ink-faint);
+  font-size: 0.78rem;
 }
 
-/* "Opens at the museum" corner chip. */
-.artwork-card__open {
+.artwork-card__index,
+.artwork-card__inspect {
+  display: none;
+}
+
+.artwork-card__external {
   position: absolute;
   top: 10px;
   right: 10px;
-  z-index: 3;
+  z-index: 5;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--glass-border);
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: var(--glass-bg);
-  color: var(--color-text);
-  opacity: 0.72;
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+  background-color: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  opacity: 0;
   transition:
-    opacity var(--transition-fast),
-    transform var(--transition-fast),
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
+    opacity var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
-.artwork-card:hover .artwork-card__open,
-.artwork-card__link:focus-visible .artwork-card__open {
+.artwork-card:hover .artwork-card__external,
+.artwork-card__external:focus-visible {
   opacity: 1;
-  transform: translateY(-1px);
-  border-color: var(--color-gold);
-  background-color: color-mix(in srgb, var(--color-gold) 20%, var(--glass-bg));
+}
+
+.artwork-card__external:hover {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
 }
 
 .artwork-card__body {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 13px 15px 14px;
+  flex: 1;
+  gap: 3px;
+  padding: 12px 2px 0;
 }
 
 .artwork-card__title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  color: var(--card-title);
-  font-family: var(--font-family-display);
-  font-variation-settings: var(--font-variation-display);
-  font-size: 1.08rem;
-  font-weight: 540;
-  line-height: 1.22;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.3;
   letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.artwork-card__title-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.artwork-card__title-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+.artwork-card:hover .artwork-card__title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .artwork-card__artist {
+  font-size: 0.86rem;
+  color: var(--ink-mute);
   overflow: hidden;
-  color: var(--card-meta);
-  font-size: var(--font-size-sm);
-  line-height: 1.35;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .artwork-card__date {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
   overflow: hidden;
-  color: var(--color-text-faint);
-  font-size: var(--font-size-xs);
-  line-height: 1.4;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -640,67 +472,81 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  /* Push the footer to the bottom even when titles are short. */
-  margin-top: auto;
-  padding-top: 9px;
-  border-top: 1px solid var(--color-divider);
+  margin-top: 6px;
 }
 
 .artwork-card__source {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  line-height: 1.3;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--ink-faint);
 }
 
 .artwork-card__source-dot {
-  flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background-color: currentColor;
-  box-shadow: 0 0 8px currentColor;
 }
 
-.artwork-card__source-dot--aic {
-  color: var(--color-teal);
+.artwork-card__source-dot--aic { color: var(--src-aic); }
+.artwork-card__source-dot--met { color: var(--src-met); }
+.artwork-card__source-dot--dr { color: var(--src-dr); }
+.artwork-card__source-dot--commons { color: var(--src-commons); }
+.artwork-card__source-dot--cma { color: var(--src-cma); }
+
+/* Gallery Exhibition Mode */
+.artwork-card--gallery {
+  flex-direction: row;
+  gap: 28px;
+  align-items: stretch;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--line);
 }
 
-.artwork-card__source-dot--met {
-  color: var(--color-gold);
+.artwork-card--gallery .artwork-card__media {
+  flex: 0 0 46%;
+  aspect-ratio: 4 / 3;
 }
 
-.artwork-card__source-dot--dr {
-  color: var(--color-accent);
+.artwork-card--gallery .artwork-card__body {
+  justify-content: center;
+  padding: 0;
+  gap: 8px;
 }
 
-.artwork-card__source-dot--commons {
-  color: var(--color-success);
+.artwork-card--gallery .artwork-card__title {
+  font-size: 1.35rem;
 }
 
-.artwork-card__source-dot--cma {
-  color: var(--color-warning);
+.artwork-card__medium {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
 }
 
-/* Skeleton cards ---------------------------------------------------------- */
+.artwork-card__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--ink-mute);
+}
 
+.artwork-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--red);
+}
+
+/* Skeletons */
 .artwork-card--skeleton {
-  flex-direction: column;
   pointer-events: none;
-}
-
-.artwork-card--skeleton:hover {
-  border-color: var(--card-border);
-  transform: none;
-  box-shadow: none;
 }
 
 .artwork-card__skeleton-media {
@@ -710,155 +556,97 @@
 .artwork-card__skeleton-lines {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 15px;
+  gap: 8px;
+  padding-top: 12px;
 }
 
 .artwork-card__skeleton-line {
   display: block;
   height: 10px;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(
-    90deg,
-    var(--skeleton-base) 25%,
-    var(--skeleton-shine) 50%,
-    var(--skeleton-base) 75%
-  );
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
   background-size: 200% 100%;
-  animation: gallery-skeleton 1.6s ease-in-out infinite;
+  animation: gallery-skeleton 1.5s ease-in-out infinite;
 }
 
-.artwork-card__skeleton-line--title {
-  width: 82%;
-  height: 14px;
-}
+.artwork-card__skeleton-line--title { width: 78%; height: 13px; }
+.artwork-card__skeleton-line--medium { width: 58%; }
+.artwork-card__skeleton-line--short { width: 42%; }
+.artwork-card__skeleton-line--tiny { width: 32%; }
 
-.artwork-card__skeleton-line--medium {
-  width: 62%;
-}
-
-.artwork-card__skeleton-line--short {
-  width: 46%;
-}
-
-.artwork-card__skeleton-line--tiny {
-  width: 38%;
-  margin-top: 7px;
-}
-
-/* --------------------------------------------------------------------------
-   Empty / error state panels
-   -------------------------------------------------------------------------- */
-
-/* TODO: Customize the empty/error state panel (surface, border, sizing) */
+/* States & Load More */
 .gallery__state {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 10px;
-  min-height: 280px;
-  padding: clamp(28px, 5vw, 52px) var(--space-lg);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(70% 90% at 50% 0%, rgba(92, 200, 214, 0.06), transparent 65%),
-    var(--color-bg-subtle);
+  padding: 64px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background-color: var(--state-bg);
   text-align: center;
 }
 
 .gallery__state-icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
+  color: var(--ink-faint);
   margin-bottom: 4px;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background-color: rgba(244, 241, 234, 0.04);
-  color: var(--color-gold);
 }
 
 .gallery__state-icon--error {
-  border-color: color-mix(in srgb, var(--color-error) 34%, transparent);
-  background-color: var(--color-error-bg);
-  color: var(--color-error);
+  color: var(--red);
 }
 
 .gallery__state-title {
-  font-family: var(--font-family-display);
-  font-variation-settings: var(--font-variation-display);
-  font-size: clamp(1.35rem, 2vw, 1.7rem);
-  font-weight: 520;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .gallery__state-text {
-  max-width: 54ch;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: 1.6;
+  max-width: 50ch;
+  font-size: 0.9rem;
+  color: var(--ink-mute);
 }
 
 .gallery__state-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   margin-top: 8px;
 }
 
-/* --------------------------------------------------------------------------
-   Buttons + load more
-   -------------------------------------------------------------------------- */
-
-/* TODO: Customize gallery buttons (pill shape, hover, primary fill) */
 .gallery__action {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 7px;
-  padding: 9px 16px 9px 13px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background-color: rgba(244, 241, 234, 0.04);
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
+  height: 38px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background-color: #ffffff;
+  color: var(--ink);
+  font-size: 0.84rem;
   font-weight: 500;
-  line-height: 1.2;
   transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast),
-    transform var(--transition-fast);
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
 .gallery__action:hover:not(:disabled) {
-  border-color: var(--color-border-strong);
-  background-color: rgba(244, 241, 234, 0.09);
-}
-
-.gallery__action:active:not(:disabled) {
-  transform: translateY(1px);
+  border-color: var(--ink);
 }
 
 .gallery__action--primary {
-  border-color: var(--color-text);
-  background-color: var(--color-text);
-  color: var(--color-text-inverse);
-  font-weight: 600;
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: #ffffff;
 }
 
 .gallery__action--primary:hover:not(:disabled) {
-  border-color: var(--color-gold);
-  background-color: var(--color-gold);
-  color: var(--color-text-inverse);
-}
-
-.gallery__action:disabled {
-  opacity: 0.65;
-  cursor: progress;
+  border-color: var(--red);
+  background-color: var(--red);
 }
 
 .gallery__more {
@@ -866,75 +654,49 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding-top: 4px;
+  padding-top: 12px;
 }
 
 .gallery__more-error {
-  color: var(--color-error);
-  font-size: var(--font-size-sm);
-  text-align: center;
+  font-size: 0.85rem;
+  color: var(--red);
 }
 
 .gallery__spinner {
   animation: gallery-spin 0.9s linear infinite;
 }
 
-/* --------------------------------------------------------------------------
-   Motion
-   -------------------------------------------------------------------------- */
-
 @keyframes gallery-shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
 @keyframes gallery-skeleton {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
 @keyframes gallery-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  to { transform: rotate(360deg); }
 }
 
-/* --------------------------------------------------------------------------
-   Responsive
-   -------------------------------------------------------------------------- */
-
-@media (max-width: 640px) {
-  .gallery {
-    padding: var(--space-lg) var(--space-md);
-    border-radius: var(--radius-lg);
-  }
-
+@media (max-width: 720px) {
   .gallery__grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: var(--space-md);
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 20px 14px;
   }
 
   .gallery__grid--gallery {
     grid-template-columns: 1fr;
   }
 
-  .artwork-card--gallery .artwork-card__link {
+  .artwork-card--gallery {
     flex-direction: column;
-    min-height: 0;
+    gap: 14px;
   }
 
   .artwork-card--gallery .artwork-card__media {
     flex: none;
-    aspect-ratio: 4 / 3;
-    min-height: 0;
   }
 
   .gallery__filters-divider {
@@ -944,46 +706,18 @@
   .gallery__search {
     max-width: none;
   }
-
-  .artwork-card__body {
-    padding: 11px 12px 12px;
-  }
-
-  .artwork-card__title {
-    font-size: 1rem;
-  }
-
-  .artwork-card__source {
-    letter-spacing: 0.04em;
-  }
-
-  .gallery__state {
-    min-height: 220px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gallery,
-  .artwork-card,
   .artwork-card__image,
-  .artwork-card__lqip,
-  .artwork-card__open,
-  .gallery__action {
+  .artwork-card__external,
+  .gallery__action,
+  .gallery__source-pill {
     transition: none;
   }
 
-  .artwork-card:hover {
-    transform: none;
-  }
-
-  .artwork-card__shimmer {
-    display: none;
-  }
-
-  .artwork-card__skeleton-line {
-    animation: none;
-  }
-
+  .artwork-card__shimmer,
+  .artwork-card__skeleton-line,
   .gallery__spinner {
     animation: none;
   }

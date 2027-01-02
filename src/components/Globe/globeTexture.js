@@ -5,10 +5,11 @@
  * projection a UV-mapped sphere expects) from the same Natural Earth country
  * geometries that power the flat SVG map. Two textures are generated:
  *
- *   1. Base map    — ocean, graticule, parchment land, ink borders.
+ *   1. Base map    — ultramarine ocean, cream graticule, warm paper land,
+ *                    warm-black borders.
  *   2. Highlight   — transparent; only the hovered / selected countries are
- *                    painted on demand (gold / red), then composited over the
- *                    base globe with an unlit material.
+ *                    painted on demand (vermilion / sunflower), then
+ *                    composited over the base globe with an unlit material.
  *
  * It also provides `countryAtLonLat`, a fast point-in-country lookup used for
  * pointer hover / click on the sphere.
@@ -29,20 +30,21 @@ const projection = geoEquirectangular()
 
 const graticule = geoGraticule10()
 
-/* Palette for the texture painting. Kept in sync with the `--globe-*` tokens
-   in src/styles/theme.css (canvas needs literal colors, not CSS variables). */
+/* Palette for the texture painting. Kept in sync with the paper / ink / spot
+   tokens in src/styles/theme.css (canvas needs literal colors, not CSS
+   variables). */
 const PAINT = {
-  oceanTop: '#0a1e25',
-  oceanMid: '#12333e',
-  oceanBottom: '#0a1e25',
-  graticule: 'rgba(244, 241, 234, 0.065)',
-  landTop: '#f3ebd8',
-  landBottom: '#d9cdb2',
-  border: '#10222a',
-  hoverFill: '#ffd166',
-  hoverStroke: '#2a1f08',
-  activeFill: '#f0394a',
-  activeStroke: '#ffe9d2',
+  oceanTop: '#eaeae6',
+  oceanMid: '#f2f2ee',
+  oceanBottom: '#e6e6e2',
+  graticule: 'rgba(17, 17, 17, 0.08)',
+  landTop: '#ffffff',
+  landBottom: '#f7f7f5',
+  border: '#b8b8b2',
+  hoverFill: '#111111',
+  hoverStroke: '#111111',
+  activeFill: '#d61f26',
+  activeStroke: '#ffffff',
 }
 
 function createCanvas() {
@@ -53,8 +55,9 @@ function createCanvas() {
 }
 
 /**
- * Paints the opaque base map: deep petrol ocean, faint graticule and cream
- * landmasses outlined in ink, like a night-side atlas plate.
+ * Paints the opaque base map: an ultramarine ocean with a lighter equatorial
+ * band, cream graticule and warm paper landmasses outlined in warm-black ink
+ * — a riso-printed world plate.
  */
 export function createBaseMapCanvas(features) {
   const canvas = createCanvas()
@@ -76,7 +79,7 @@ export function createBaseMapCanvas(features) {
   ctx.lineWidth = 1
   ctx.stroke()
 
-  /* Land fill: one shared warm gradient so continents read as parchment. */
+  /* Land fill: one shared warm paper gradient so continents read as printed stock. */
   const land = ctx.createLinearGradient(0, 80, 0, TEXTURE_HEIGHT - 80)
   land.addColorStop(0, PAINT.landTop)
   land.addColorStop(1, PAINT.landBottom)

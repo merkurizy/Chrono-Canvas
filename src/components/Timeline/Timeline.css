@@ -1,267 +1,146 @@
 /* ==========================================================================
-   Timeline — range slider + era presets.
-   All colors/spacing come from src/styles/theme.css (`--timeline-*`,
-   `--color-*`, `--space-*`). TODO: Customize as noted below.
+   Timeline — Gallery Monochrome
+   Quiet plaster strip, carbon type, single crimson range bar.
    ========================================================================== */
 
 .timeline {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-lg) clamp(18px, 2vw, 28px);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-xl);
-  background-color: var(--color-surface);
-  transition: border-color var(--transition-base);
+  gap: 24px;
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background-color: var(--timeline-bg);
+  color: var(--timeline-ink);
 }
-
-.timeline__title {
-  scroll-margin-top: calc(var(--header-height) + 28px);
-}
-
-.timeline:hover {
-  border-color: var(--color-border);
-}
-
-/* --------------------------------------------------------------------------
-   Header: title + live range readout
-   -------------------------------------------------------------------------- */
 
 .timeline__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-md);
+  gap: 16px 32px;
 }
 
 .timeline__heading {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  flex-direction: column;
+  gap: 6px;
 }
 
-/* TODO: Customize the heading icon tile */
-.timeline__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  margin-top: 2px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background-color: rgba(244, 241, 234, 0.04);
-  color: var(--color-gold);
+.timeline .eyebrow {
+  display: none;
 }
 
 .timeline__title {
-  font-family: var(--font-family-display);
-  font-variation-settings: var(--font-variation-display);
-  font-size: clamp(1.3rem, 1.6vw, 1.55rem);
-  font-weight: 520;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  scroll-margin-top: 84px;
 }
 
 .timeline__sub {
-  margin-top: 3px;
-  max-width: 46ch;
-  color: var(--color-text-faint);
-  font-size: var(--font-size-sm);
+  max-width: 48ch;
+  font-size: 0.92rem;
+  color: var(--ink-mute);
 }
 
-/* TODO: Customize the range readout and era chip */
 .timeline__readout {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 5px;
-  margin-left: auto;
-}
-
-.timeline__range {
-  font-family: var(--font-family-display);
-  font-variation-settings: var(--font-variation-display);
-  font-size: clamp(1.3rem, 1.9vw, 1.7rem);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.012em;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.timeline__era {
-  padding: 3px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background-color: rgba(244, 241, 234, 0.04);
-  color: var(--color-gold);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-/* --------------------------------------------------------------------------
-   Era presets
-   -------------------------------------------------------------------------- */
-
-/* TODO: Customize preset pills (colors come from --timeline-preset-* tokens) */
-.timeline__presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.timeline__preset {
-  padding: 7px 14px;
-  border: 1px solid var(--timeline-preset-border);
-  border-radius: var(--radius-pill);
-  background-color: var(--timeline-preset-bg);
-  color: var(--timeline-preset-text);
-  font-size: var(--font-size-sm);
-  font-weight: 500;
-  line-height: 1.2;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.timeline__preset:hover:not([aria-pressed='true']) {
-  background-color: var(--timeline-preset-hover-bg);
-}
-
-.timeline__preset[aria-pressed='true'] {
-  border-color: var(--timeline-preset-active-border);
-  background-color: var(--timeline-preset-active-bg);
-  color: var(--timeline-preset-active-text);
-  font-weight: 600;
-}
-
-/* --------------------------------------------------------------------------
-   Exact year inputs ("type a year gap")
-   -------------------------------------------------------------------------- */
-
-.timeline__years {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px 10px;
-  padding: 11px 13px 10px;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
-  background-color: rgba(244, 241, 234, 0.025);
-}
-
-.timeline__years-label {
-  align-self: center;
-  margin-right: 2px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.timeline__year-field {
-  display: flex;
-  flex-direction: column;
   gap: 4px;
 }
 
-.timeline__year-field label {
-  color: var(--color-text-faint);
-  font-size: var(--font-size-xs);
-  line-height: 1.2;
+.timeline__readout-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-faint);
 }
 
-.timeline__year-input {
-  width: 104px;
-  padding: 7px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-bg-subtle);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  line-height: 1.25;
+.timeline__ticket {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.timeline__range {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
-  transition:
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
+  color: var(--ink);
+  white-space: nowrap;
 }
 
-.timeline__year-input:hover {
-  border-color: var(--color-border-strong);
-}
-
-.timeline__year-input:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
-  border-color: var(--color-focus-ring);
-}
-
-.timeline__year-input::placeholder {
-  color: var(--color-text-faint);
-  opacity: 0.8;
-}
-
-.timeline__years-sep {
-  align-self: center;
-  padding-top: 16px;
-  color: var(--color-text-faint);
-  font-size: var(--font-size-xs);
-}
-
-.timeline__years-apply {
+.timeline__era {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  align-self: flex-end;
-  padding: 8px 14px 8px 12px;
-  border: 1px solid var(--color-text);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-text);
-  color: var(--color-text-inverse);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background-color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   line-height: 1.4;
+  color: var(--red);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.timeline__preset-idx {
+  display: none;
+}
+
+/* Presets */
+.timeline__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.timeline__preset {
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background-color: #ffffff;
+  color: var(--ink-mute);
+  font-size: 0.78rem;
+  font-weight: 500;
   transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 
-.timeline__years-apply:hover {
-  border-color: var(--color-gold);
-  background-color: var(--color-gold);
-  color: var(--color-text-inverse);
+.timeline__preset:hover:not([aria-pressed='true']) {
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
-.timeline__years-hint {
-  flex-basis: 100%;
-  color: var(--color-text-faint);
-  font-size: var(--font-size-xs);
-  line-height: 1.45;
+.timeline__preset[aria-pressed='true'] {
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: #ffffff;
 }
 
-/* --------------------------------------------------------------------------
-   Slider
-   -------------------------------------------------------------------------- */
-
+/* Slider */
 .timeline__slider {
-  padding: 2px 11px 0;
+  padding: 4px 10px 0;
 }
 
-/* TODO: Customize the rail hit area (height) and track */
 .timeline__rail {
   position: relative;
-  height: 36px;
+  height: 34px;
   touch-action: none;
   user-select: none;
-  -webkit-user-select: none;
   cursor: pointer;
 }
 
@@ -270,64 +149,53 @@
   left: 0;
   right: 0;
   top: 50%;
-  height: 6px;
+  height: 3px;
   transform: translateY(-50%);
-  border-radius: var(--radius-pill);
+  border-radius: var(--r-pill);
   background-color: var(--timeline-track);
 }
 
-/* TODO: Customize tick marks (height, color, opacity) */
 .timeline__tick {
   position: absolute;
   top: 50%;
-  width: 2px;
-  height: 10px;
+  width: 1px;
+  height: 8px;
   transform: translate(-50%, -50%);
-  border-radius: 1px;
-  background-color: var(--color-border);
-  opacity: 0.6;
+  background-color: var(--timeline-tick);
   pointer-events: none;
 }
 
 .timeline__tick--major {
   height: 14px;
-  background-color: var(--color-border-strong);
-  opacity: 0.7;
+  background-color: var(--timeline-tick-major);
 }
 
-/* TODO: Customize the selected-range fill (color via --timeline-fill, glow) */
 .timeline__fill {
   position: absolute;
   top: 50%;
-  height: 6px;
+  height: 3px;
   transform: translateY(-50%);
-  border-radius: var(--radius-pill);
-  background-color: var(--timeline-fill);
-  box-shadow: var(--glow-accent);
+  border-radius: var(--r-pill);
+  background-color: var(--timeline-range);
   pointer-events: none;
 }
 
-/* TODO: Customize the handles (size, --timeline-thumb colors, hover scale) */
 .timeline__thumb {
   position: absolute;
   top: 50%;
   z-index: 3;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   padding: 0;
   transform: translate(-50%, -50%);
-  border: 3px solid var(--timeline-thumb-border);
+  border: 2px solid var(--ink);
   border-radius: 50%;
-  background-color: var(--timeline-thumb);
-  box-shadow: var(--shadow-sm);
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
   cursor: grab;
-  touch-action: none;
-  transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast);
+  transition: transform var(--dur-fast) var(--ease);
 }
 
-/* Enlarged invisible hit area so touch targets are comfortable. */
 .timeline__thumb::before {
   content: '';
   position: absolute;
@@ -337,19 +205,10 @@
 
 .timeline__thumb:hover,
 .timeline__thumb:focus-visible {
-  transform: translate(-50%, -50%) scale(1.1);
-  box-shadow: var(--glow-gold);
+  transform: translate(-50%, -50%) scale(1.14);
+  border-color: var(--red);
 }
 
-.timeline__rail--dragging .timeline__thumb {
-  cursor: grabbing;
-}
-
-.timeline__rail--dragging .timeline__thumb:hover {
-  transform: translate(-50%, -50%);
-}
-
-/* TODO: Customize axis labels */
 .timeline__scale {
   position: relative;
   height: 16px;
@@ -361,114 +220,139 @@
   position: absolute;
   top: 0;
   transform: translateX(-50%);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  line-height: 1.2;
-  letter-spacing: 0.01em;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.timeline__scale-label:first-child { transform: translateX(0); }
+.timeline__scale-label:last-child { transform: translateX(-100%); }
+
+/* Exact year inputs */
+.timeline__years {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.timeline__years-label {
+  align-self: center;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-mute);
+}
+
+.timeline__year-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.timeline__year-field label {
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+
+.timeline__year-input {
+  width: 112px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background-color: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
 }
 
-.timeline__scale-label:first-child {
-  transform: translateX(0);
+.timeline__year-input:focus-visible {
+  border-color: var(--ink);
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
 }
 
-.timeline__scale-label:last-child {
-  transform: translateX(-100%);
+.timeline__years-sep {
+  align-self: center;
+  padding-top: 18px;
+  color: var(--ink-faint);
 }
 
-/* --------------------------------------------------------------------------
-   Footer: keyboard hint + reset
-   -------------------------------------------------------------------------- */
+.timeline__years-apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--ink);
+  border-radius: var(--r-sm);
+  background-color: var(--ink);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: background-color var(--dur-fast) var(--ease);
+}
 
+.timeline__years-apply:hover {
+  background-color: var(--red);
+  border-color: var(--red);
+}
+
+.timeline__years-hint {
+  flex-basis: 100%;
+  font-size: 0.76rem;
+  color: var(--ink-faint);
+}
+
+/* Footer */
 .timeline__foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
-  margin-top: auto;
+  gap: 12px;
 }
 
 .timeline__hint {
-  color: var(--color-text-faint);
-  font-size: var(--font-size-xs);
-  line-height: 1.5;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
 }
 
 .timeline__reset {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px 6px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background-color: rgba(244, 241, 234, 0.03);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background-color: #ffffff;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
   font-weight: 500;
-  line-height: 1;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
 }
 
 .timeline__reset:hover {
-  border-color: var(--color-accent);
-  background-color: var(--color-accent-soft);
-  color: var(--color-accent-hover);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
-/* --------------------------------------------------------------------------
-   Responsive
-   -------------------------------------------------------------------------- */
-
 @media (max-width: 640px) {
-  .timeline__head {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .timeline__readout {
+  .timeline__readout,
+  .timeline__ticket {
     align-items: flex-start;
-    margin-left: 0;
-  }
-
-  .timeline__preset {
-    padding: 6px 11px;
-    font-size: var(--font-size-xs);
-  }
-
-  .timeline__scale-label {
-    font-size: 0.68rem;
-    letter-spacing: 0;
-  }
-
-  .timeline__years {
-    padding: 10px;
-  }
-
-  .timeline__years-label {
-    flex-basis: 100%;
-  }
-
-  .timeline__year-field {
-    flex: 1 1 96px;
   }
 
   .timeline__year-input {
     width: 100%;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .timeline,
-  .timeline__preset,
-  .timeline__thumb,
-  .timeline__reset,
-  .timeline__year-input,
-  .timeline__years-apply {
-    transition: none;
+  .timeline__year-field {
+    flex: 1 1 96px;
   }
 }

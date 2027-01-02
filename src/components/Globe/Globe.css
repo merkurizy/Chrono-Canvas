@@ -1,7 +1,8 @@
 /* ==========================================================================
-   Globe — WebGL 3D globe viewer.
-   All colors/sizes come from src/styles/theme.css (tokens prefixed `globe`,
-   `glass`, `map-tooltip`). TODO: Customize as noted below.
+   Globe — WebGL 3D globe viewer  ("PRESS PROOF").
+   The canvas shows an ultramarine globe with cream continents inside the
+   blue press plate. Controls and tooltips are paper stickers.
+   Every color comes from src/styles/theme.css.
    ========================================================================== */
 
 .globe {
@@ -10,7 +11,6 @@
   overflow: hidden;
 }
 
-/* TODO: Customize the globe canvas (cursor, touch behaviour, filters) */
 .globe__canvas {
   position: absolute;
   inset: 0;
@@ -30,7 +30,7 @@
   cursor: grabbing;
 }
 
-/* TODO: Customize the globe tooltip (surface, radius, shadow, offset, transition) */
+/* Paper sticker tooltip */
 .globe__tooltip {
   position: absolute;
   z-index: var(--z-map-tooltip);
@@ -38,19 +38,23 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
-  max-width: 220px;
-  padding: var(--map-tooltip-padding);
-  border-radius: var(--map-tooltip-radius);
-  background-color: var(--map-tooltip-bg);
-  color: var(--map-tooltip-text);
-  font-size: var(--font-size-xs);
-  line-height: 1.25;
+  gap: 2px;
+  max-width: 260px;
+  padding: var(--tooltip-padding);
+  border: 2px solid var(--tooltip-border);
+  border-radius: var(--r-sm);
+  background-color: var(--tooltip-bg);
+  color: var(--tooltip-ink);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: var(--shadow-md);
-  animation: globe-tooltip-in var(--transition-fast) both;
+  box-shadow: var(--tooltip-shadow);
+  animation: globe-tooltip-in var(--dur-fast) var(--ease) both;
 }
 
 @keyframes globe-tooltip-in {
@@ -65,62 +69,85 @@
 }
 
 .globe__tooltip-name {
-  font-weight: var(--font-weight-semibold);
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
 .globe__tooltip-hint {
-  opacity: 0.65;
+  color: var(--tooltip-mute);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-/* TODO: Customize the floating globe controls (pill shape, glass fill, icon buttons) */
+/* Floating monochrome control pad */
 .globe__controls {
   position: absolute;
-  right: clamp(12px, 2vw, 24px);
-  bottom: clamp(12px, 2vw, 24px);
+  right: 16px;
+  bottom: 16px;
   z-index: 6;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 5px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .globe__control {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-sm);
   background: transparent;
-  color: var(--color-text-muted);
+  color: var(--ink);
   transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast),
-    transform var(--transition-fast);
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 
 .globe__control:hover {
-  background-color: rgba(244, 241, 234, 0.1);
-  color: var(--color-text);
+  border-color: var(--ink);
+  background-color: var(--yellow);
+  color: var(--ink);
 }
 
 .globe__control:active {
-  transform: scale(0.92);
+  transform: translateY(1px);
 }
 
 .globe__control--toggle[aria-pressed='true'] {
-  color: var(--color-gold);
+  border-color: var(--ink);
+  background-color: var(--yellow);
+  color: var(--ink);
 }
 
 .globe__control--toggle[aria-pressed='true']:hover {
-  background-color: rgba(255, 209, 102, 0.14);
+  background-color: var(--yellow);
+}
+
+@media (max-width: 640px) {
+  .globe__controls {
+    right: 10px;
+    bottom: 10px;
+    padding: 4px;
+  }
+
+  .globe__control {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -130,5 +157,9 @@
 
   .globe__control {
     transition: none;
+  }
+
+  .globe__control:active {
+    transform: none;
   }
 }

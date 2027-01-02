@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Check, Hourglass, RotateCcw } from 'lucide-react'
+import { Check, RotateCcw } from 'lucide-react'
 import {
   formatRange,
   formatYearFull,
@@ -227,30 +227,29 @@ export default function Timeline({
 
   return (
     <section className="timeline" aria-labelledby="timeline-title">
-      {/* TODO: Customize the timeline header and readout in Timeline.css */}
       <header className="timeline__head">
         <div className="timeline__heading">
-          <span className="timeline__icon" aria-hidden="true">
-            <Hourglass size={15} strokeWidth={2.2} />
-          </span>
-          <div>
-            <h2 className="timeline__title" id="timeline-title">
-              Travel through time
-            </h2>
-            <p className="timeline__sub">
-              Pick an era or drag the handles to narrow the art you&rsquo;ll see.
-            </p>
-          </div>
+          <span className="eyebrow timeline__eyebrow">02 / Chronology</span>
+          <h2 className="timeline__title" id="timeline-title">
+            Travel through <em>time.</em>
+          </h2>
+          <p className="timeline__sub">
+            Pick an era, drag the handles, or type exact years. The collection follows your
+            span.
+          </p>
         </div>
 
         <div className="timeline__readout">
-          <span className="timeline__range">{rangeLabel}</span>
-          <span className="timeline__era">{eraLabel}</span>
+          <span className="timeline__readout-label">Active span</span>
+          <span className="timeline__ticket">
+            <span className="timeline__range">{rangeLabel}</span>
+            <span className="timeline__era">{eraLabel}</span>
+          </span>
         </div>
       </header>
 
       <div className="timeline__presets" role="group" aria-label="Era presets">
-        {TIMELINE_PRESETS.map((preset) => (
+        {TIMELINE_PRESETS.map((preset, index) => (
           <button
             key={preset.id}
             type="button"
@@ -259,62 +258,14 @@ export default function Timeline({
             title={preset.span}
             onClick={() => onSelectPreset(preset.id)}
           >
+            <span className="timeline__preset-idx" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
             {preset.label}
           </button>
         ))}
       </div>
 
-      {/* Exact years: type a date gap (negative years = BCE) */}
-      <form className="timeline__years" onSubmit={commitTypedYears} aria-label="Exact years">
-        <span className="timeline__years-label">Or type a year gap</span>
-        <div className="timeline__year-field">
-          <label htmlFor="timeline-from-year">From year</label>
-          <input
-            id="timeline-from-year"
-            className="timeline__year-input"
-            type="text"
-            inputMode="text"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="e.g. 1914"
-            value={fromDraft}
-            aria-describedby="timeline-years-hint"
-            onChange={(event) =>
-              setDraft((prev) => ({ ...prev, from: event.target.value }))
-            }
-          />
-        </div>
-        <span className="timeline__years-sep" aria-hidden="true">
-          to
-        </span>
-        <div className="timeline__year-field">
-          <label htmlFor="timeline-to-year">To year</label>
-          <input
-            id="timeline-to-year"
-            className="timeline__year-input"
-            type="text"
-            inputMode="text"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="e.g. 1918"
-            value={toDraft}
-            aria-describedby="timeline-years-hint"
-            onChange={(event) =>
-              setDraft((prev) => ({ ...prev, to: event.target.value }))
-            }
-          />
-        </div>
-        <button type="submit" className="timeline__years-apply">
-          <Check size={13} strokeWidth={2.4} aria-hidden="true" />
-          Apply
-        </button>
-        <p className="timeline__years-hint" id="timeline-years-hint">
-          Type any years from {formatYearFull(YEAR_MIN)} to {YEAR_MAX}. For BCE
-          years use a minus sign or &ldquo;BCE&rdquo; (e.g. -500 or 500 BCE).
-        </p>
-      </form>
-
-      {/* TODO: Customize the rail, fill, ticks and thumbs in Timeline.css */}
       <div className="timeline__slider">
         <div
           className={`timeline__rail${dragging ? ' timeline__rail--dragging' : ''}`}
@@ -387,17 +338,69 @@ export default function Timeline({
         </div>
       </div>
 
-      <div className="timeline__foot">
-        <p className="timeline__hint" id="timeline-hint">
-          Drag the handles, click the track, or use &larr; &rarr; on a focused handle
-          (Shift for bigger steps). Typed years apply exactly on Enter or Apply.
-        </p>
-        {!isAllTime && (
-          <button type="button" className="timeline__reset" onClick={onReset}>
-            <RotateCcw size={13} strokeWidth={2.2} aria-hidden="true" />
-            Reset timeline
+      <div className="timeline__tools">
+        {/* Exact years: type a date gap (negative years = BCE) */}
+        <form className="timeline__years" onSubmit={commitTypedYears} aria-label="Exact years">
+          <span className="timeline__years-label">Exact years</span>
+          <div className="timeline__year-field">
+            <label htmlFor="timeline-from-year">From year</label>
+            <input
+              id="timeline-from-year"
+              className="timeline__year-input"
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="e.g. 1914"
+              value={fromDraft}
+              aria-describedby="timeline-years-hint"
+              onChange={(event) =>
+                setDraft((prev) => ({ ...prev, from: event.target.value }))
+              }
+            />
+          </div>
+          <span className="timeline__years-sep" aria-hidden="true">
+            to
+          </span>
+          <div className="timeline__year-field">
+            <label htmlFor="timeline-to-year">To year</label>
+            <input
+              id="timeline-to-year"
+              className="timeline__year-input"
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="e.g. 1918"
+              value={toDraft}
+              aria-describedby="timeline-years-hint"
+              onChange={(event) =>
+                setDraft((prev) => ({ ...prev, to: event.target.value }))
+              }
+            />
+          </div>
+          <button type="submit" className="timeline__years-apply">
+            <Check size={13} strokeWidth={2.4} aria-hidden="true" />
+            Apply
           </button>
-        )}
+          <p className="timeline__years-hint" id="timeline-years-hint">
+            Any year from {formatYearFull(YEAR_MIN)} to {YEAR_MAX}, applied on Enter or
+            Apply. For BCE, use a minus sign or &ldquo;BCE&rdquo; (e.g. -500 or 500 BCE).
+          </p>
+        </form>
+
+        <div className="timeline__foot">
+          <p className="timeline__hint" id="timeline-hint">
+            Drag the handles, click the track, or use &larr; &rarr; on a focused handle
+            (Shift for bigger steps).
+          </p>
+          {!isAllTime && (
+            <button type="button" className="timeline__reset" onClick={onReset}>
+              <RotateCcw size={13} strokeWidth={2.2} aria-hidden="true" />
+              Reset timeline
+            </button>
+          )}
+        </div>
       </div>
     </section>
   )
